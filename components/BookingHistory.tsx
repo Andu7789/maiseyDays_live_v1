@@ -3,12 +3,15 @@ import {
   ACTION_LABELS,
   BookingHistoryAction,
   BookingHistoryEntry,
+  CUSTOMER_ACTIONS,
   describeBooking,
   describeChanges,
   formatHistoryTimestamp,
   getBookingHistory,
+  getLastCustomerRestoredTimes,
   getLastRestoredTimes,
   restoreDeletedBooking,
+  restoreDeletedCustomer,
   searchBookingHistory,
 } from "../services/bookingHistoryService";
 
@@ -19,6 +22,9 @@ const ACTION_STYLES: Record<BookingHistoryAction, string> = {
   restored: "bg-teal-100 text-teal-800",
   save_failed: "bg-amber-100 text-amber-900",
   message_sent: "bg-violet-100 text-violet-800",
+  customer_deleted: "bg-rose-100 text-rose-800",
+  customer_erased: "bg-rose-200 text-rose-900",
+  customer_restored: "bg-teal-100 text-teal-800",
 };
 
 // Website requests that never paid their deposit are cleared out automatically; they were never real bookings.
@@ -44,6 +50,14 @@ const entryDetail = (entry: BookingHistoryEntry): string[] => {
       const channel = entry.details?.channel === "sms" ? "SMS sent" : entry.details?.channel === "email" ? "Email sent" : "WhatsApp opened to send";
       return [`${channel}: ${entry.details?.kind || "message"}`];
     }
+    case "customer_deleted":
+      return ["Moved to Customers → 🗑️ Deleted, where they can be restored. Their upcoming bookings were cancelled."];
+    case "customer_erased": {
+      const dogs = entry.details?.dogs?.length || 0;
+      return [`Permanently deleted${dogs > 0 ? `, along with ${dogs === 1 ? "their dog" : `${dogs} dogs`}` : ""}. A full copy is kept here.`, "Their past bookings are still in the diary."];
+    }
+    case "customer_restored":
+      return [entry.details?.from === "permanent_delete" ? "Put back from History after a permanent delete, with their dogs and bookings" : "Put back from the Deleted customers list"];
     default:
       return [];
   }
@@ -56,7 +70,7 @@ const HistoryEntryRow: React.FC<{
   restoring?: boolean;
   onRestore?: (entry: BookingHistoryEntry) => void;
 }> = ({ entry, showBooking, restored, restoring, onRestore }) => {
-  const canRestore = entry.action === "deleted" && !isAbandonedOnlineRequest(entry) && onRestore;
+  const canRestore = ((entry.action === "deleted" && !isAbandonedOnlineRequest(entry)) || entry.action === "customer_erased") && onRestore;
   return (
     <li className="p-3 sm:p-4 bg-white">
       <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -80,7 +94,7 @@ const HistoryEntryRow: React.FC<{
       )}
       {canRestore &&
         (restored ? (
-          <p className="mt-2 text-xs font-bold text-teal-700">✓ Back in the diary</p>
+          <p className="mt-2 text-xs font-bold text-teal-700">{entry.action === "customer_erased" ? "✓ Customer is back" : "✓ Back in the diary"}</p>
         ) : (
           <button
             type="button"
@@ -88,7 +102,7 @@ const HistoryEntryRow: React.FC<{
             onClick={() => onRestore!(entry)}
             className="mt-2 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white rounded-lg text-xs font-bold"
           >
-            {restoring ? "Restoring…" : "↩ Restore to diary"}
+            {restoring ? "Restoring…" : entry.action === "customer_erased" ? "↩ Restore customer" : "↩ Restore to diary"}
           </button>
         ))}
     </li>
@@ -136,11 +150,12 @@ export const BookingHistoryPanel: React.FC<{ appointmentId: string }> = ({ appoi
   );
 };
 
-type HistoryFilter = "all" | "deleted" | "save_failed" | "message_sent";
+type HistoryFilter = "all" | "deleted" | "customers" | "save_failed" | "message_sent";
 
 const FILTERS: { id: HistoryFilter; label: string; actions?: BookingHistoryAction[] }[] = [
   { id: "all", label: "Everything" },
-  { id: "deleted", label: "🗑 Recently deleted", actions: ["deleted"] },
+  { id: "deleted", label: "🗑 Recently deleted", actions: ["deleted", "customer_deleted", "customer_erased"] },
+  { id: "customers", label: "👤 Customers", actions: CUSTOMER_ACTIONS },
   { id: "save_failed", label: "⚠ Failed saves", actions: ["save_failed"] },
   { id: "message_sent", label: "💬 Messages", actions: ["message_sent"] },
 ];
@@ -163,7 +178,10 @@ export const BookingHistoryView: React.FC<{ onRestored: () => void }> = ({ onRes
         const actions = FILTERS.find((f) => f.id === filter)?.actions;
         const found = await searchBookingHistory(query, actions);
         const deletedIds = found.filter((e) => e.action === "deleted" && e.appointment_id).map((e) => e.appointment_id as string);
-        const restored = await getLastRestoredTimes(deletedIds);
+        const erasedCustomerIds = found.filter((e) => e.action === "customer_erased" && e.customer_id).map((e) => e.customer_id as string);
+        const [restoredBookings, restoredCustomers] = await Promise.all([getLastRestoredTimes(deletedIds), getLastCustomerRestoredTimes(erasedCustomerIds)]);
+        // Booking and customer ids are both UUIDs, so one map holds both without clashing.
+        const restored = new Map([...restoredBookings, ...restoredCustomers]);
         if (cancelled) return;
         setEntries(found);
         setRestoredTimes(restored);
@@ -181,10 +199,11 @@ export const BookingHistoryView: React.FC<{ onRestored: () => void }> = ({ onRes
   }, [query, filter]);
 
   const handleRestore = async (entry: BookingHistoryEntry) => {
-    if (!window.confirm(`Put this booking back in the diary?\n\n${describeBooking(entry)}`)) return;
+    const isCustomer = entry.action === "customer_erased";
+    if (!window.confirm(`${isCustomer ? "Put this customer and their dogs back?" : "Put this booking back in the diary?"}\n\n${describeBooking(entry)}`)) return;
     setRestoringId(entry.id);
     try {
-      const id = await restoreDeletedBooking(entry.id);
+      const id = isCustomer ? await restoreDeletedCustomer(entry.id) : await restoreDeletedBooking(entry.id);
       setRestoredTimes((prev) => new Map(prev).set(id, new Date().toISOString()));
       onRestored();
     } catch (err: any) {
@@ -197,7 +216,7 @@ export const BookingHistoryView: React.FC<{ onRestored: () => void }> = ({ onRes
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-4 sm:p-6">
       <h2 className="text-2xl font-black text-slate-800 mb-1">Booking History</h2>
-      <p className="text-sm text-slate-600 mb-4">Every booking made, changed or deleted since 2 Nov 2026, plus failed saves and messages sent. Search a customer or dog to check what happened.</p>
+      <p className="text-sm text-slate-600 mb-4">Every booking made, changed or deleted since 2 Nov 2026, plus failed saves, messages sent and deleted customers. Search a customer or dog to check what happened.</p>
 
       <input
         type="search"
@@ -233,7 +252,7 @@ export const BookingHistoryView: React.FC<{ onRestored: () => void }> = ({ onRes
               key={entry.id}
               entry={entry}
               showBooking
-              restored={!!entry.appointment_id && (restoredTimes.get(entry.appointment_id) || "") > entry.changed_at}
+              restored={(restoredTimes.get((entry.action === "customer_erased" ? entry.customer_id : entry.appointment_id) || "") || "") > entry.changed_at}
               restoring={restoringId === entry.id}
               onRestore={handleRestore}
             />

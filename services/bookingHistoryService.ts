@@ -7,12 +7,19 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Every booking create/change/delete is recorded by a database trigger into
 // md_booking_history (see supabase/migrations/20261102_booking_history.sql).
 // The app adds two kinds of note of its own: saves that failed, and messages sent.
+// Customer deletes and restores are recorded too, by a trigger on md_customers
+// (see supabase/migrations/20261103_customer_history.sql).
 
-export type BookingHistoryAction = "created" | "updated" | "deleted" | "restored" | "save_failed" | "message_sent";
+export type BookingHistoryAction = "created" | "updated" | "deleted" | "restored" | "save_failed" | "message_sent" | "customer_deleted" | "customer_erased" | "customer_restored";
+
+export const CUSTOMER_ACTIONS: BookingHistoryAction[] = ["customer_deleted", "customer_erased", "customer_restored"];
+
+export const isCustomerEntry = (entry: BookingHistoryEntry) => CUSTOMER_ACTIONS.includes(entry.action);
 
 export interface BookingHistoryEntry {
   id: number;
   appointment_id: string | null;
+  customer_id: string | null;
   action: BookingHistoryAction;
   changed_at: string;
   actor: string | null;
@@ -22,7 +29,7 @@ export interface BookingHistoryEntry {
   details: Record<string, any> | null;
 }
 
-const HISTORY_COLUMNS = "id, appointment_id, action, changed_at, actor, old_row, new_row, changed_fields, details";
+const HISTORY_COLUMNS = "id, appointment_id, customer_id, action, changed_at, actor, old_row, new_row, changed_fields, details";
 
 export const getBookingHistory = async (appointmentId: string): Promise<BookingHistoryEntry[]> => {
   const { data, error } = await supabase.from("md_booking_history").select(HISTORY_COLUMNS).eq("appointment_id", appointmentId).order("changed_at", { ascending: false });
@@ -53,6 +60,25 @@ export const getLastRestoredTimes = async (appointmentIds: string[]): Promise<Ma
     if (!prev || row.changed_at > prev) times.set(row.appointment_id, row.changed_at);
   });
   return times;
+};
+
+/** For permanently deleted customers in the list that have been put back: customer id -> when it was last restored. */
+export const getLastCustomerRestoredTimes = async (customerIds: string[]): Promise<Map<string, string>> => {
+  const times = new Map<string, string>();
+  if (customerIds.length === 0) return times;
+  const { data } = await supabase.from("md_booking_history").select("customer_id, changed_at").eq("action", "customer_restored").in("customer_id", customerIds);
+  (data || []).forEach((row: any) => {
+    const prev = times.get(row.customer_id);
+    if (!prev || row.changed_at > prev) times.set(row.customer_id, row.changed_at);
+  });
+  return times;
+};
+
+/** Puts a permanently deleted customer and their dogs back, and re-links their bookings. */
+export const restoreDeletedCustomer = async (historyId: number): Promise<string> => {
+  const { data, error } = await supabase.rpc("md_restore_customer", { p_history_id: historyId });
+  if (error) throw new Error(error.message);
+  return data as string;
 };
 
 /** Puts a deleted booking (and its photos) back in the diary exactly as it was. */
@@ -151,8 +177,16 @@ const formatValue = (field: string, value: unknown): string => {
   return text.length > 60 ? `${text.slice(0, 57)}...` : text;
 };
 
+/** "Greta Koumi · Dogs: Fila · 07123 456789" */
+const describeCustomer = (entry: BookingHistoryEntry) => {
+  const row = entry.old_row || entry.new_row || {};
+  const dogs: string[] = entry.details?.dog_names || [];
+  return [String(row.ownername || "?").trim(), dogs.length > 0 ? `${dogs.length === 1 ? "Dog" : "Dogs"}: ${dogs.join(", ")}` : "", row.phone || row.email || ""].filter(Boolean).join(" · ");
+};
+
 /** "Fila (Greta Koumi) · Fri 6 Nov 2026 09:00 · Caister Branch" for whichever snapshot the entry has. */
 export const describeBooking = (entry: BookingHistoryEntry) => {
+  if (isCustomerEntry(entry)) return describeCustomer(entry);
   const row = entry.new_row || entry.old_row || {};
   const day = row.confirmed_date || row.date;
   const time = row.confirmed_time ? String(row.confirmed_time).slice(0, 5) : row.time || "";
@@ -175,4 +209,7 @@ export const ACTION_LABELS: Record<BookingHistoryAction, string> = {
   restored: "Restored",
   save_failed: "Save failed",
   message_sent: "Message",
+  customer_deleted: "Customer deleted",
+  customer_erased: "Customer permanently deleted",
+  customer_restored: "Customer restored",
 };

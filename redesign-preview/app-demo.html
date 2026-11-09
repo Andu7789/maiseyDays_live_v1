@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Groomer App Demo | Redesign Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Poppins:wght@400;500;600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="assets/css/maisey.css" rel="stylesheet">
+  <style>
+    .phone{background:#111;border-radius:40px;padding:14px;width:290px;margin:auto;box-shadow:0 25px 60px rgba(0,0,0,.35)}
+    .screen{background:#eef6fc;border-radius:28px;height:540px;padding:20px;overflow:hidden}
+    .screen .item{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;justify-content:space-between}
+    .screen .tag{color:#47b2e4;font-weight:600}
+    .feature i{font-size:28px;color:var(--accent-color)}
+  </style>
+</head>
+<body class="index-page app-demo-page">
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl d-flex align-items-center">
+      <a href="index.html" class="logo d-flex align-items-center me-auto"><h1 class="sitename">🐾 Maisey Days</h1></a>
+      <a class="btn-getstarted" href="index.html">Back to site</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero section dark-background">
+      <div class="container">
+        <div class="row gy-4 align-items-center">
+          <div class="col-lg-6">
+            <h1>Your salon, in your pocket</h1>
+            <p>A white label app for dog groomers, built on the same backend that runs Maisey Days. Your name, your colours, your customers.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="#" class="btn-get-started"><i class="bi bi-apple"></i> App Store</a>
+              <a href="#" class="btn-get-started"><i class="bi bi-google-play"></i> Google Play</a>
+            </div>
+            <p class="mt-3 small">Placeholder download links. Store listings to follow.</p>
+          </div>
+          <div class="col-lg-6" data-aos="zoom-out">
+            <div class="phone"><div class="screen">
+              <div class="d-flex justify-content-between mb-3"><strong style="color:var(--heading-color)">Your Salon Name</strong><i class="bi bi-bell"></i></div>
+              <div class="small text-muted mb-2">Today</div>
+              <div class="item"><span>08:00 Bella<br><small>Full groom</small></span><span class="tag">Deposit paid</span></div>
+              <div class="item"><span>10:00 Rolo<br><small>Oral care</small></span><span class="tag">Confirmed</span></div>
+              <div class="item"><span>12:00 Henry<br><small>Bath &amp; brush</small></span><span class="tag">Intake sent</span></div>
+              <div class="item"><span>14:00 Eric<br><small>Puppy groom</small></span><span class="tag">New</span></div>
+              <div class="small text-muted mt-3 mb-2">Reminders due</div>
+              <div class="item"><span>28 day rebook: Willow</span><span class="tag">Send</span></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container section-title"><h2>What's inside</h2><p>Everything a groomer needs, ready to brand as your own</p></div>
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-md-4 feature" data-aos="fade-up"><div class="service-item"><i class="bi bi-calendar-week"></i><h4>Diary &amp; online booking</h4><p>Customers book slots themselves, you see it all in one diary.</p></div></div>
+          <div class="col-md-4 feature" data-aos="fade-up"><div class="service-item"><i class="bi bi-credit-card"></i><h4>Deposits</h4><p>Take a deposit at booking to cut no-shows.</p></div></div>
+          <div class="col-md-4 feature" data-aos="fade-up"><div class="service-item"><i class="bi bi-people"></i><h4>Customer records</h4><p>Dogs, notes and history in one place.</p></div></div>
+          <div class="col-md-4 feature" data-aos="fade-up"><div class="service-item"><i class="bi bi-envelope-check"></i><h4>Automatic reminders</h4><p>Appointment and rebooking reminders sent for you.</p></div></div>
+          <div class="col-md-4 feature" data-aos="fade-up"><div class="service-item"><i class="bi bi-file-earmark-text"></i><h4>Intake forms</h4><p>Digital grooming agreements with signatures.</p></div></div>
+          <div class="col-md-4 feature" data-aos="fade-up"><div class="service-item"><i class="bi bi-palette"></i><h4>Your branding</h4><p>Logo, colours and name, so it looks like yours.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light-background">
+      <div class="container section-title"><h2>Get early access</h2><p>Register interest and we will be in touch (demo form)</p></div>
+      <div class="container"><div class="row justify-content-center"><div class="col-lg-6">
+        <form class="php-email-form" onsubmit="return false;">
+          <div class="row gy-3">
+            <div class="col-12"><input class="form-control" placeholder="Salon name"></div>
+            <div class="col-12"><input class="form-control" type="email" placeholder="Email"></div>
+            <div class="col-12 text-center"><button type="button">Register Interest</button></div>
+          </div>
+        </form>
+      </div></div></div>
+    </section>
+  </main>
+
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+  <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

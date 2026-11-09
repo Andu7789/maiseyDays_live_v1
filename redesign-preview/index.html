@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Maisey Days Dog Grooming | Redesign Preview</title>
+  <meta name="description" content="Design preview of the Maisey Days customer facing site in the Arsha Bootstrap style.">
+
+  <link href="../public/icons/icon-192.png" rel="icon">
+
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="assets/css/maisey.css" rel="stylesheet">
+</head>
+
+<body class="index-page">
+
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+
+      <a href="#hero" class="logo d-flex align-items-center me-auto">
+        <h1 class="sitename">Maisey Days</h1>
+      </a>
+
+      <nav id="navmenu" class="navmenu">
+        <ul>
+          <li><a href="#hero" class="active">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#oral-care">Oral Care</a></li>
+          <li><a href="#shop">Shop</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#groomer-app">Groomer App</a></li>
+          <li><a href="#contact">Visit Us</a></li>
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+
+      <a class="btn-getstarted" href="#contact">Book Now</a>
+
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Hero -->
+    <section id="hero" class="hero section dark-background">
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="zoom-out">
+            <h1>Where every dog is a VIP</h1>
+            <p>(Very Important Pup) Fully qualified groomer with 8 years experience, specialising in nervous and anxious dogs using consent based grooming.</p>
+            <div class="d-flex">
+              <a href="#contact" class="btn-get-started">Book Now</a>
+              <a href="#oral-care" class="btn-watch-video d-flex align-items-center"><i class="bi bi-stars"></i><span>New: Oral Care</span></a>
+            </div>
+          </div>
+          <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="200">
+            <img src="../public/gallery/1.jpg" class="img-fluid animated" alt="A freshly groomed dog at Maisey Days">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Areas strip -->
+    <section id="clients" class="clients section light-background">
+      <div class="container" data-aos="zoom-in">
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": { "delay": 2500 },
+              "slidesPerView": 2,
+              "spaceBetween": 40,
+              "breakpoints": {
+                "480": { "slidesPerView": 3 },
+                "640": { "slidesPerView": 4 },
+                "992": { "slidesPerView": 6 }
+              }
+            }
+          </script>
+          <div class="swiper-wrapper align-items-center">
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Caister-on-Sea</div>
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Hemsby</div>
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Great Yarmouth</div>
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Ormesby</div>
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Scratby</div>
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Martham</div>
+            <div class="swiper-slide area-slide"><i class="bi bi-geo-alt"></i> Filby</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="about section">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Our Story</h2>
+      </div>
+      <div class="container">
+        <div class="row gy-4 align-items-center">
+          <div class="col-lg-5" data-aos="fade-up" data-aos-delay="100">
+            <img class="about-photo" src="../public/4c3b33ff-5557-415d-beb5-a9ef531d73ae%20(3).jpg" alt="Rachel with Maisey">
+          </div>
+          <div class="col-lg-7 content" data-aos="fade-up" data-aos-delay="200">
+            <p>Every dog deserves a positive and professional grooming experience. I provide a calm, compassionate space, with a particular focus on dogs who may be nervous or sensitive.</p>
+            <ul>
+              <li><i class="bi bi-check2-circle"></i> <span>Qualified groomer since 2020, inspired by my German Shepherd, Maisey</span></li>
+              <li><i class="bi bi-check2-circle"></i> <span>Comfort and wellbeing come first, never rushed</span></li>
+              <li><i class="bi bi-check2-circle"></i> <span>Every dog is treated with the care I give my own</span></li>
+            </ul>
+            <p>There is no better reward than seeing waggy tails coming through the door and being greeted with happy licks from a dog who feels safe and relaxed in my care.</p>
+            <a href="#team" class="read-more"><span>Meet the team</span><i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why us -->
+    <section id="why-us" class="section why-us light-background">
+      <div class="container-fluid">
+        <div class="row gy-4">
+          <div class="col-lg-7 d-flex flex-column justify-content-center order-2 order-lg-1">
+            <div class="content px-xl-5" data-aos="fade-up" data-aos-delay="100">
+              <h3><span>Good to know before </span><strong>your first visit</strong></h3>
+              <p>The questions we get asked most often.</p>
+            </div>
+            <div class="faq-container px-xl-5" data-aos="fade-up" data-aos-delay="200">
+              <div class="faq-item faq-active">
+                <h3><span>01</span> Is there a deposit?</h3>
+                <div class="faq-content"><p>Yes, £10 per dog at booking, deducted from your groom. Cancel at least 48 hours ahead and it is refundable, or carried over as credit for 12 months.</p></div>
+                <i class="faq-toggle bi bi-chevron-right"></i>
+              </div>
+              <div class="faq-item">
+                <h3><span>02</span> My dog is nervous. Can you help?</h3>
+                <div class="faq-content"><p>Nervous and sensitive dogs are our speciality. We are cage free, never rush, and build trust at your dog's pace.</p></div>
+                <i class="faq-toggle bi bi-chevron-right"></i>
+              </div>
+              <div class="faq-item">
+                <h3><span>03</span> What if my dog's coat is matted?</h3>
+                <div class="faq-content"><p>We will not spend more than 15 minutes de-matting, as it can be painful for the dog. A matted coat may need clipping short, with an extra charge for the added time.</p></div>
+                <i class="faq-toggle bi bi-chevron-right"></i>
+              </div>
+              <div class="faq-item">
+                <h3><span>04</span> What if I am running late?</h3>
+                <div class="faq-content"><p>A late charge applies if you are more than 30 minutes late, as we will have to reschedule.</p></div>
+                <i class="faq-toggle bi bi-chevron-right"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 align-items-stretch order-1 order-lg-2 img" style="background-image: url('../public/gallery/3.jpg');" data-aos="zoom-in" data-aos-delay="150">&nbsp;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="services section">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Services</h2>
+        <p>From quick tidy ups to full transformations, we have the perfect package for your pup</p>
+      </div>
+      <div class="container">
+        <div class="row gy-4">
+
+          <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
+            <div class="service-item position-relative">
+              <div class="icon"><i class="bi bi-scissors"></i></div>
+              <h4><a href="#contact" class="stretched-link">Full Grooming Package</a></h4>
+              <p class="fw-semibold">From £35 · 2-3 Hours</p>
+              <p>Bath, blow-dry, styling, de-shedding, nail trim, paw pads, ear cleaning and hygiene trim.</p>
+            </div>
+          </div>
+
+          <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
+            <div class="service-item position-relative">
+              <div class="icon"><i class="bi bi-droplet"></i></div>
+              <h4><a href="#contact" class="stretched-link">Bath, Blow-Dry &amp; Brush</a></h4>
+              <p class="fw-semibold">From £25 · 1-1.5 Hours</p>
+              <p>Bath, blow-dry, brush and removal of small matts.</p>
+            </div>
+          </div>
+
+          <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
+            <div class="service-item position-relative">
+              <div class="icon"><i class="bi bi-balloon-heart"></i></div>
+              <h4><a href="#contact" class="stretched-link">Puppy Groom Experience</a></h4>
+              <p class="fw-semibold">From £15 · 30 mins to 1hr</p>
+              <p>A gentle introduction to grooming in a calm and positive way.</p>
+            </div>
+          </div>
+
+          <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
+            <div class="service-item position-relative">
+              <div class="icon"><i class="bi bi-stars"></i></div>
+              <h4><a href="#oral-care" class="stretched-link">Oral Care</a></h4>
+              <p class="fw-semibold">From £30 · +15 Mins</p>
+              <p>Gentle ultrasonic oral care. No scraping, noise or vibration. Optional extra with any groom.</p>
+            </div>
+          </div>
+
+          <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
+            <div class="service-item position-relative">
+              <div class="icon"><i class="bi bi-hand-thumbs-up"></i></div>
+              <h4><a href="#contact" class="stretched-link">Nail Clipping</a></h4>
+              <p class="fw-semibold">From £12 · +30 Mins</p>
+              <p>Professional nail trimming for healthy, comfortable paws. Paw pad trim available.</p>
+            </div>
+          </div>
+
+          <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
+            <div class="service-item position-relative">
+              <div class="icon"><i class="bi bi-house-heart"></i></div>
+              <h4><a href="#contact" class="stretched-link">Home Grooming</a></h4>
+              <p class="fw-semibold">£45 · 2-3 Hours</p>
+              <p>Grooming in the comfort of your home with a calm, tailored setup.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Oral Care feature -->
+    <section id="oral-care" class="call-to-action section dark-background">
+      <img src="../public/gallery/5.jpg" alt="">
+      <div class="container">
+        <div class="row gy-4 align-items-center" data-aos="zoom-in" data-aos-delay="100">
+          <div class="col-xl-8 text-center text-xl-start">
+            <p class="text-uppercase fw-semibold mb-1" style="letter-spacing:2px">New: Oral Care</p>
+            <h3>Healthy mouths, happy dogs</h3>
+            <p>Gentle ultrasonic oral care, the only one of its kind in the area. No scraping, no noise, no vibration, so even nervous dogs stay calm. Removes plaque and tartar and freshens breath. Add it to any groom from £30.</p>
+          </div>
+          <div class="col-xl-4 cta-btn-container text-center">
+            <a class="cta-btn align-middle" href="#contact">Book Oral Care</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="oral-steps" class="work-process section">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>How Oral Care Works</h2>
+        <p>Four calm steps from check to home care</p>
+      </div>
+      <div class="container">
+        <div class="row gy-4 text-center">
+          <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100"><div class="service-item"><div class="icon"><i class="bi bi-search"></i></div><h4>1. Check</h4><p>We assess teeth and gums.</p></div></div>
+          <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200"><div class="service-item"><div class="icon"><i class="bi bi-soundwave"></i></div><h4>2. Clean</h4><p>Ultrasonic plaque removal.</p></div></div>
+          <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300"><div class="service-item"><div class="icon"><i class="bi bi-emoji-smile"></i></div><h4>3. Polish</h4><p>Fresh breath, smooth finish.</p></div></div>
+          <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400"><div class="service-item"><div class="icon"><i class="bi bi-bag-heart"></i></div><h4>4. Maintain</h4><p>Home care advice and products.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop (placeholder) -->
+    <section id="shop" class="portfolio section light-background">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Shop</h2>
+        <p>Oral care and grooming essentials, picked by Rachel. Placeholder products and prices.</p>
+      </div>
+      <div class="container">
+        <div class="isotope-layout" data-default-filter="*" data-layout="fitRows" data-sort="original-order">
+          <ul class="portfolio-filters isotope-filters" data-aos="fade-up" data-aos-delay="100">
+            <li data-filter="*" class="filter-active">All</li>
+            <li data-filter=".filter-oral">Oral Care</li>
+            <li data-filter=".filter-groom">Grooming</li>
+          </ul>
+          <div class="row gy-4 isotope-container" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-lg-3 col-md-6 isotope-item filter-oral"><div class="service-card"><div class="shop-img"><i class="bi bi-droplet"></i></div><div class="body"><h4>Dental Spray</h4><div class="meta">£--</div><p>Daily freshening spray for teeth and gums.</p><a href="#" class="btn-book">Add to Basket</a></div></div></div>
+            <div class="col-lg-3 col-md-6 isotope-item filter-oral"><div class="service-card"><div class="shop-img"><i class="bi bi-brush"></i></div><div class="body"><h4>Toothbrush Set</h4><div class="meta">£--</div><p>Dog friendly brush and finger brush.</p><a href="#" class="btn-book">Add to Basket</a></div></div></div>
+            <div class="col-lg-3 col-md-6 isotope-item filter-oral"><div class="service-card"><div class="shop-img"><i class="bi bi-capsule"></i></div><div class="body"><h4>Dental Chews</h4><div class="meta">£--</div><p>Helps reduce plaque between cleans.</p><a href="#" class="btn-book">Add to Basket</a></div></div></div>
+            <div class="col-lg-3 col-md-6 isotope-item filter-oral"><div class="service-card"><div class="shop-img"><i class="bi bi-gift"></i></div><div class="body"><h4>Oral Care Starter Kit</h4><div class="meta">£--</div><p>Everything you need to start at home.</p><a href="#" class="btn-book">Add to Basket</a></div></div></div>
+            <div class="col-lg-3 col-md-6 isotope-item filter-groom"><div class="service-card"><div class="shop-img"><i class="bi bi-wind"></i></div><div class="body"><h4>Brush &amp; Comb</h4><div class="meta">£--</div><p>Keep coats tangle free between grooms.</p><a href="#" class="btn-book">Add to Basket</a></div></div></div>
+            <div class="col-lg-3 col-md-6 isotope-item filter-groom"><div class="service-card"><div class="shop-img"><i class="bi bi-moisture"></i></div><div class="body"><h4>Gentle Shampoo</h4><div class="meta">£--</div><p>Organic and hypoallergenic.</p><a href="#" class="btn-book">Add to Basket</a></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="portfolio section">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Grooming Gallery</h2>
+        <p>We take time to earn trust, especially with nervous pups. Our environment is calm, cage free, and tailored to each dog's comfort.</p>
+      </div>
+      <div class="container">
+        <div class="isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
+          <div class="row gy-4 isotope-container" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item"><img src="../public/gallery/2.jpg" class="img-fluid" alt=""><div class="portfolio-info"><h4>Fresh from the groom</h4><p>Maisey Days</p><a href="../public/gallery/2.jpg" title="Gallery" data-gallery="g" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a></div></div>
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item"><img src="../public/gallery/4.jpg" class="img-fluid" alt=""><div class="portfolio-info"><h4>Fresh from the groom</h4><p>Maisey Days</p><a href="../public/gallery/4.jpg" title="Gallery" data-gallery="g" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a></div></div>
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item"><img src="../public/gallery/6.jpg" class="img-fluid" alt=""><div class="portfolio-info"><h4>Fresh from the groom</h4><p>Maisey Days</p><a href="../public/gallery/6.jpg" title="Gallery" data-gallery="g" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a></div></div>
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item"><img src="../public/gallery/7.jpg" class="img-fluid" alt=""><div class="portfolio-info"><h4>Fresh from the groom</h4><p>Maisey Days</p><a href="../public/gallery/7.jpg" title="Gallery" data-gallery="g" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a></div></div>
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item"><img src="../public/gallery/8.jpg" class="img-fluid" alt=""><div class="portfolio-info"><h4>Fresh from the groom</h4><p>Maisey Days</p><a href="../public/gallery/8.jpg" title="Gallery" data-gallery="g" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a></div></div>
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item"><img src="../public/gallery/9.jpg" class="img-fluid" alt=""><div class="portfolio-info"><h4>Fresh from the groom</h4><p>Maisey Days</p><a href="../public/gallery/9.jpg" title="Gallery" data-gallery="g" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section id="team" class="team section light-background">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Meet the Team</h2>
+        <p>The people (and pup) behind Maisey Days</p>
+      </div>
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="team-member d-flex align-items-start">
+              <div class="pic"><img src="../public/4c3b33ff-5557-415d-beb5-a9ef531d73ae%20(3).jpg" class="img-fluid" alt="Rachel"></div>
+              <div class="member-info">
+                <h4>Rachel</h4>
+                <span>Owner &amp; Groomer</span>
+                <p>Level 3 qualified, insured and DBS checked. Specialist in nervous and anxious dogs.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="team-member d-flex align-items-start">
+              <div class="pic"><img src="../public/image0.png" class="img-fluid" alt="Maisey"></div>
+              <div class="member-info">
+                <h4>Maisey</h4>
+                <span>Chief Inspiration Officer</span>
+                <p>The German Shepherd who started it all and remains my greatest teacher.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="pricing section">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Prices</h2>
+        <p>Simple starting prices. Final price depends on coat and breed.</p>
+      </div>
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-4" data-aos="zoom-in" data-aos-delay="100">
+            <div class="pricing-item">
+              <h3>Bath &amp; Brush</h3>
+              <h4><sup>£</sup>25<span> / from</span></h4>
+              <ul>
+                <li><i class="bi bi-check"></i> <span>Bath and blow-dry</span></li>
+                <li><i class="bi bi-check"></i> <span>Brush out</span></li>
+                <li><i class="bi bi-check"></i> <span>Small matts removed</span></li>
+                <li class="na"><i class="bi bi-x"></i> <span>Styling and trim</span></li>
+                <li class="na"><i class="bi bi-x"></i> <span>Oral care</span></li>
+              </ul>
+              <a href="#contact" class="buy-btn">Book Now</a>
+            </div>
+          </div>
+          <div class="col-lg-4" data-aos="zoom-in" data-aos-delay="200">
+            <div class="pricing-item featured">
+              <h3>Full Groom</h3>
+              <h4><sup>£</sup>35<span> / from</span></h4>
+              <ul>
+                <li><i class="bi bi-check"></i> <span>Bath and blow-dry</span></li>
+                <li><i class="bi bi-check"></i> <span>Styling and de-shedding</span></li>
+                <li><i class="bi bi-check"></i> <span>Nails and paw pads</span></li>
+                <li><i class="bi bi-check"></i> <span>Ears and hygiene trim</span></li>
+                <li class="na"><i class="bi bi-x"></i> <span>Oral care</span></li>
+              </ul>
+              <a href="#contact" class="buy-btn">Book Now</a>
+            </div>
+          </div>
+          <div class="col-lg-4" data-aos="zoom-in" data-aos-delay="300">
+            <div class="pricing-item">
+              <h3>Oral Care</h3>
+              <h4><sup>£</sup>30<span> / from</span></h4>
+              <ul>
+                <li><i class="bi bi-check"></i> <span>Ultrasonic plaque removal</span></li>
+                <li><i class="bi bi-check"></i> <span>No scraping or noise</span></li>
+                <li><i class="bi bi-check"></i> <span>Fresher breath</span></li>
+                <li><i class="bi bi-check"></i> <span>Add to any groom</span></li>
+                <li><i class="bi bi-check"></i> <span>Only +15 mins</span></li>
+              </ul>
+              <a href="#contact" class="buy-btn">Book Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="testimonials section light-background">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>What Our Pawsome Clients Say</h2>
+      </div>
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": { "delay": 5000 },
+              "slidesPerView": "auto",
+              "pagination": { "el": ".swiper-pagination", "type": "bullets", "clickable": true }
+            }
+          </script>
+          <div class="swiper-wrapper">
+            <div class="swiper-slide"><div class="testimonial-item">
+              <img src="../public/image1.jpg" class="testimonial-img" alt="Eric">
+              <h3>Eric</h3><h4>King Charles Cavalier</h4>
+              <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+              <p><i class="bi bi-quote quote-icon-left"></i><span>Rachel at Maisey days grooming is just brilliant. Great with Eric who can be a bit nervous, but she soon puts him at ease. Cannot recommend her enough, wouldn't take him anywhere else!</span><i class="bi bi-quote quote-icon-right"></i></p>
+            </div></div>
+            <div class="swiper-slide"><div class="testimonial-item">
+              <img src="../public/image0.jpeg" class="testimonial-img" alt="Henry">
+              <h3>Henry</h3><h4>Cocker Spaniel</h4>
+              <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+              <p><i class="bi bi-quote quote-icon-left"></i><span>Henry thoroughly enjoys his visits to see Rachel. She gives him lots of fuss and care, and will adapt to your dog's requirements. He always looks so smart when he comes out.</span><i class="bi bi-quote quote-icon-right"></i></p>
+            </div></div>
+            <div class="swiper-slide"><div class="testimonial-item">
+              <img src="../public/image4.jpeg" class="testimonial-img" alt="Hugo">
+              <h3>Hugo</h3><h4>Nervous groomer, now happier</h4>
+              <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+              <p><i class="bi bi-quote quote-icon-left"></i><span>Hugo really doesn't enjoy being groomed, but Rachel's patience, kindness, and calm approach have made such a difference. The progress he has made is incredible.</span><i class="bi bi-quote quote-icon-right"></i></p>
+            </div></div>
+            <div class="swiper-slide"><div class="testimonial-item">
+              <img src="../public/image0.png" class="testimonial-img" alt="Willow and Misty">
+              <h3>Willow &amp; Misty</h3><h4>Puppies</h4>
+              <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+              <p><i class="bi bi-quote quote-icon-left"></i><span>Rachel recently groomed my two puppies. She is incredible at her job, patient and very caring. Both puppies looked beautiful. Very happy customer, thank you.</span><i class="bi bi-quote quote-icon-right"></i></p>
+            </div></div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Groomer app -->
+    <section id="groomer-app" class="section">
+      <div class="container">
+        <div class="row gy-4 align-items-center">
+          <div class="col-lg-6" data-aos="fade-up">
+            <p class="text-uppercase fw-semibold" style="color:var(--accent-color);letter-spacing:2px">For dog groomers</p>
+            <h2 style="font-size:40px;font-weight:700;color:var(--heading-color)">Run your salon with the app behind Maisey Days</h2>
+            <p>A white label app for groomers: online booking, diary, deposits, customer records, reminders and intake forms, branded as your own business.</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <a href="#" class="btn-get-started"><i class="bi bi-apple"></i> App Store</a>
+              <a href="#" class="btn-get-started"><i class="bi bi-google-play"></i> Google Play</a>
+            </div>
+            <a href="app-demo.html" class="read-more"><span>See the app demo</span><i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="col-lg-6 text-center" data-aos="fade-up" data-aos-delay="150">
+            <div class="d-inline-block p-3 bg-dark phone-float" style="border-radius:36px;width:230px"><div style="background:#eef6fc;border-radius:26px;height:400px;padding:18px" class="text-start"><strong style="color:var(--heading-color)">Today</strong><div class="mt-3 p-2 bg-white rounded-3 small mb-2">10:00 Bella, Full groom</div><div class="p-2 bg-white rounded-3 small mb-2">12:00 Rolo, Oral care</div><div class="p-2 bg-white rounded-3 small">14:00 Henry, Bath &amp; brush</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / booking -->
+    <section id="contact" class="contact section light-background">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Visit &amp; Book</h2>
+        <p>Two branches in Norfolk. Booking form is a design mockup only.</p>
+      </div>
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row gy-4">
+          <div class="col-lg-5">
+            <div class="info-wrap">
+              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="200">
+                <i class="bi bi-geo-alt flex-shrink-0"></i>
+                <div><h3>Caister Branch</h3><p>49a High Street, Caister on Sea, NR30 5EL</p></div>
+              </div>
+              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
+                <i class="bi bi-geo-alt flex-shrink-0"></i>
+                <div><h3>Hemsby Branch</h3><p>Kings Way, Hemsby, Great Yarmouth, NR29 4JT<br><strong>Bookings open from Monday 7 December</strong></p></div>
+              </div>
+              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+                <i class="bi bi-clock flex-shrink-0"></i>
+                <div><h3>Opening Hours</h3><p>Mon-Sun: 8am - 8pm</p></div>
+              </div>
+              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="500">
+                <i class="bi bi-telephone flex-shrink-0"></i>
+                <div><h3>Call Us</h3><p>07368 465966</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <form class="php-email-form" onsubmit="return false;" data-aos="fade-up" data-aos-delay="200">
+              <div class="row gy-4">
+                <div class="col-md-6"><label class="form-label">Your name</label><input type="text" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Phone</label><input type="tel" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Dog's name and breed</label><input type="text" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Branch</label><select class="form-select"><option>Caister Branch</option><option>Hemsby Branch</option></select></div>
+                <div class="col-md-6"><label class="form-label">Service</label><select class="form-select"><option>Full Grooming Package</option><option>Bath, Blow-Dry &amp; Brush</option><option>Puppy Groom Experience</option><option>Oral Care</option><option>Nail Clipping</option><option>Home Grooming</option></select></div>
+                <div class="col-md-6"><label class="form-label">Preferred date</label><input type="date" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Time slot</label><select class="form-select"><option>08:00</option><option>10:00</option><option>12:00</option><option>14:00</option><option>16:00</option><option>18:00</option><option>20:00</option></select></div>
+                <div class="col-md-12 text-center"><button type="button">Pay £10 Deposit &amp; Request Booking</button></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="footer" class="footer">
+    <div class="footer-newsletter">
+      <div class="container">
+        <div class="row justify-content-center text-center">
+          <div class="col-lg-6">
+            <h4>Stay in the loop</h4>
+            <p>Grooming tips, oral care advice and news from Maisey Days.</p>
+            <form onsubmit="return false;">
+              <div class="newsletter-form"><input type="email" name="email"><input type="submit" value="Subscribe"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-5 col-md-12 footer-about">
+          <a href="#hero" class="d-flex align-items-center"><span class="sitename">Maisey Days Dog Grooming</span></a>
+          <div class="footer-contact pt-3">
+            <p>49a High Street</p>
+            <p>Caister on Sea, NR30 5EL</p>
+            <p class="mt-3"><strong>Phone:</strong> <span>07368 465966</span></p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 footer-links">
+          <h4>Useful Links</h4>
+          <ul>
+            <li><i class="bi bi-chevron-right"></i> <a href="#about">Our Story</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#services">Services</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#oral-care">Oral Care</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#shop">Shop</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#groomer-app">Groomer App</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <h4>Follow Us</h4>
+          <p>Grooming with care since 2018, treating every dog with patience, kindness and sensitivity.</p>
+          <div class="social-links d-flex">
+            <a href="#"><i class="bi bi-facebook"></i></a>
+            <a href="#"><i class="bi bi-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container copyright text-center mt-4">
+      <p>© <span>Copyright</span> <strong class="px-1 sitename">Maisey Days Dog Grooming</strong> <span>All Rights Reserved</span></p>
+      <div class="credits">Layout based on the Arsha Bootstrap template by BootstrapMade</div>
+    </div>
+  </footer>
+
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+  <div id="preloader"></div>
+
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+  <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+
+</html>
