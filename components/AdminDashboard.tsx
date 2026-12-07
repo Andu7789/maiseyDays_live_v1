@@ -3,7 +3,7 @@ import { DogRecordTabs } from "./DogRecordTabs";
 import { ConfirmChannel, sendCustomerConfirmationEmail, sendDepositOutcomeEmail, getDepositCreditBalance, carryDepositAsCredit, refundDepositViaStripe, addBookingPhoto, BookingPhoto, buildCancellationMessage, buildConfirmationMessage, buildRebookNudgeMessage, checkAuthStatus, confirmAppointmentBooking, createManualAppointment, deleteAppointment, deleteBookingPhoto, enrollMfaTotp, exportAppointmentsToExcel, findBookingClash, getDayBookings, getAppointments, getAvailableSlotTimes, getBookingPhotos, getBookingRevenue, getCurrentUser, getEffectiveSchedule, getMfaAssuranceLevel, getReminderSettings, getServiceBasePrice, getUnavailableDays, getUnavailableDayEntries, getUnavailableWeekdays, getUnavailableWeekdayEntries, listMfaFactors, removeUnavailableEntry, saveUnavailableDay, saveUnavailableDateRange, saveUnavailableWeekday, sendCustomEmail, sendCustomerCancellationSms, sendCustomerConfirmationSms, signInAdmin, signOutAdmin, unenrollMfaFactor, updateAppointment, updateReminderSettings, getHolidaySettings, updateHolidaySettings, updateAdvertSettings, updateWeekendBookingsEnabled, updateGoogleReviewLink, verifyMfaCode, getDogNotes, getAllDogNotes, upsertDogNote, UnavailabilityEntry, createPersonalAppointment, isPersonalAppointment } from "../services/bookingService";
 import { buildIntakeLink, buildIntakeMessage, buildReviewMessage, buildWhatsAppLink, createCustomer, deleteCustomer, deleteDog, ensureIntakeToken, getCustomers, getDeletedCustomers, getFirstName, markIntakeSent, markReviewLinkSent, permanentlyDeleteCustomer, restoreCustomer, saveDog, sendIntakeEmail, sendIntakeSms, updateCustomer } from "../services/customerService";
 import { Appointment, Customer, Dog, IntakeStatus, Service, StarPost } from "../types";
-import { ALL_LOCATIONS, DEPOSIT_PER_DOG, EMAIL_CUSTOMER_REPLY_TO, INTAKE_TERMS, LOCATIONS, MATTING_BULLETS, MATTING_CLOSING, MATTING_TERMS, ORAL_CARE_TERMS_TITLE, SERVICES, SLOT_TIMES, getLocationSlotTimes, termsVersionIncludesOralCare } from "../constants";
+import { ALL_LOCATIONS, DEPOSIT_PER_DOG, EMAIL_CUSTOMER_REPLY_TO, INTAKE_TERMS, LOCATIONS, MATTING_BULLETS, MATTING_CLOSING, MATTING_TERMS, ORAL_CARE_TERMS_TITLE, SERVICES, SLOT_TIMES, getLocationSlotTimes, getOpenLocations, isLocationClosed, termsVersionIncludesOralCare } from "../constants";
 import { oralCareTermsHtml } from "./OralCareTerms";
 import { createServiceCatalogEntry, deleteServiceCatalogEntry, getServiceCatalog, updateServiceCatalogEntry, uploadServicePhoto } from "../services/serviceCatalogService";
 import { createStarPost, deleteStarPost, getStarPosts, publishStarPost, uploadStarPhoto } from "../services/starPostService";
@@ -15,6 +15,9 @@ import { QrCodePanel } from "./QrCodePanel";
 import { PayoutsPanel } from "./PayoutsPanel";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// First of the given salons that is still open for bookings, else the first open salon (Caister has closed).
+const openLocationOr = (...ids: (string | null | undefined)[]): string => ids.find((id) => id && LOCATIONS.some((l) => l.id === id && !isLocationClosed(l))) || getOpenLocations()[0].id;
 
 // Bookings are normally taken within each location's slot hours (Caister 8am to 8pm,
 // Hemsby 9am to 5pm). The exact-time clock can pick any hour, so an out-of-hours pick
@@ -164,7 +167,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
     dogname: "",
     dogbreed: "",
     serviceid: SERVICES[0].id,
-    locationid: LOCATIONS[0].id,
+    locationid: openLocationOr(),
     notes: "",
     number_of_dogs: 1,
     deposit_paid: false,
@@ -264,6 +267,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
     dogname: "",
     dogbreed: "",
     serviceid: SERVICES[0].id,
+    locationid: "",
     requested_time_preference: "",
     confirmed_date: "",
     confirmed_time: "",
@@ -285,7 +289,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
     dogname: "",
     dogbreed: "",
     serviceid: SERVICES[0].id,
-    locationid: LOCATIONS[0].id,
+    locationid: openLocationOr(),
     date: new Date().toISOString().split("T")[0],
     confirmed_time: "",
     confirmed_duration_minutes: 120,
@@ -1078,6 +1082,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       dogname: booking.dogname || "",
       dogbreed: booking.dogbreed || "",
       serviceid: booking.serviceid || SERVICES[0].id,
+      locationid: booking.locationid || openLocationOr(),
       requested_time_preference: booking.requested_time_preference || booking.time || "",
       confirmed_date: booking.confirmed_date || booking.date || "",
       // Pre-fill from the requested slot so confirming is one click when the slot works.
@@ -1122,7 +1127,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       dogname: booking.dogname || "",
       dogbreed: booking.dogbreed || "",
       serviceid: booking.serviceid || SERVICES[0].id,
-      locationid: booking.locationid || (selectedLocation === ALL_LOCATIONS ? LOCATIONS[0].id : selectedLocation),
+      locationid: booking.locationid || (openLocationOr(selectedLocation)),
       notes: "",
       number_of_dogs: booking.number_of_dogs || 1,
       deposit_paid: false,
@@ -1176,7 +1181,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       dogname: "",
       dogbreed: "",
       serviceid: SERVICES[0].id,
-      locationid: selectedLocation === ALL_LOCATIONS ? LOCATIONS[0].id : selectedLocation,
+      locationid: openLocationOr(selectedLocation),
       date: new Date().toISOString().split("T")[0],
       confirmed_time: "",
       confirmed_duration_minutes: 120,
@@ -1193,12 +1198,12 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
 
   const saveBookingDetails = async () => {
     if (!activeBooking?.id) return;
-    if (isOutsideBookingHours(editForm.confirmed_time, activeBooking.locationid)) {
-      if (!window.confirm(getBookingHoursWarning(activeBooking.locationid))) return;
+    if (isOutsideBookingHours(editForm.confirmed_time, editForm.locationid)) {
+      if (!window.confirm(getBookingHoursWarning(editForm.locationid))) return;
     }
 
     if (editForm.confirmed_date && editForm.confirmed_time) {
-      const clash = await findBookingClash(activeBooking.locationid, editForm.confirmed_date, editForm.confirmed_time, Number(editForm.confirmed_duration_minutes) || 120, activeBooking.id);
+      const clash = await findBookingClash(editForm.locationid, editForm.confirmed_date, editForm.confirmed_time, Number(editForm.confirmed_duration_minutes) || 120, activeBooking.id);
       if (clash) {
         const clashTime = getEffectiveSchedule(clash)?.timeLabel || "";
         if (!window.confirm(`⚠️ DOUBLE BOOKING WARNING\n\n${clash.dogname} (${clash.ownername}) is already booked at ${clashTime} on this day.\n\nSave anyway?`)) return;
@@ -1213,6 +1218,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         dogname: editForm.dogname,
         dogbreed: editForm.dogbreed,
         serviceid: editForm.serviceid,
+        locationid: editForm.locationid,
         notes: editForm.notes,
         requested_time_preference: editForm.requested_time_preference,
         confirmed_date: editForm.confirmed_date || null,
@@ -1264,7 +1270,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
   const proceedWithConfirmation = async (channel: ConfirmChannel = pendingConfirmChannel) => {
     if (!activeBooking?.id) return;
 
-    const clash = await findBookingClash(activeBooking.locationid, editForm.confirmed_date, editForm.confirmed_time, Number(editForm.confirmed_duration_minutes) || 120, activeBooking.id);
+    const clash = await findBookingClash(editForm.locationid, editForm.confirmed_date, editForm.confirmed_time, Number(editForm.confirmed_duration_minutes) || 120, activeBooking.id);
     if (clash) {
       const clashTime = getEffectiveSchedule(clash)?.timeLabel || "";
       if (!window.confirm(`⚠️ DOUBLE BOOKING WARNING\n\n${clash.dogname} (${clash.ownername}) is already booked at ${clashTime} on this day.\n\nConfirm this booking anyway?`)) return;
@@ -1275,6 +1281,10 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
 
     setIsWorking(true);
     try {
+      // Save a changed salon first so the confirmation and emails use the right place.
+      if (editForm.locationid && editForm.locationid !== activeBooking.locationid) {
+        await updateAppointment(activeBooking.id, { locationid: editForm.locationid });
+      }
       const confirmedAppointment: Appointment = {
         ...activeBooking,
         ownername: editForm.ownername,
@@ -1282,7 +1292,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         serviceid: editForm.serviceid,
         phone: editForm.phone,
         email: editForm.email,
-        locationid: activeBooking.locationid,
+        locationid: editForm.locationid,
         confirmed_date: editForm.confirmed_date,
         confirmed_time: editForm.confirmed_time,
       };
@@ -1465,7 +1475,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       dogname: booking.dogname || "",
       dogbreed: booking.dogbreed || "",
       serviceid: booking.serviceid || SERVICES[0].id,
-      locationid: booking.locationid || LOCATIONS[0].id,
+      locationid: openLocationOr(booking.locationid),
       date: new Date().toISOString().split("T")[0],
       confirmed_time: "",
       confirmed_duration_minutes: booking.confirmed_duration_minutes || 120,
@@ -1685,7 +1695,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         dogname: "",
         dogbreed: "",
         serviceid: SERVICES[0].id,
-        locationid: selectedLocation === ALL_LOCATIONS ? LOCATIONS[0].id : selectedLocation,
+        locationid: openLocationOr(selectedLocation),
         date: new Date().toISOString().split("T")[0],
         confirmed_time: "",
         confirmed_duration_minutes: 120,
@@ -1719,7 +1729,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       dogname: "",
       dogbreed: "",
       serviceid: SERVICES[0].id,
-      locationid: selectedLocation === ALL_LOCATIONS ? LOCATIONS[0].id : selectedLocation,
+      locationid: openLocationOr(selectedLocation),
       notes: "",
       number_of_dogs: 1,
       deposit_paid: false,
@@ -3278,6 +3288,13 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                   </option>
                 ))}
               </select>
+              <select value={editForm.locationid} onChange={(e) => setEditForm({ ...editForm, locationid: e.target.value })} className="px-4 py-3 border rounded-lg" aria-label="Salon">
+                {LOCATIONS.filter((l) => !isLocationClosed(l) || l.id === editForm.locationid).map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}{isLocationClosed(location) ? " (closed)" : ""}
+                  </option>
+                ))}
+              </select>
               <select value={editForm.requested_time_preference} onChange={(e) => setEditForm({ ...editForm, requested_time_preference: e.target.value })} className="px-4 py-3 border rounded-lg">
                 <option value="">Requested slot</option>
                 {SLOT_TIMES.map((slot) => (
@@ -3290,7 +3307,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                 <option value="Evening">Evening (legacy)</option>
               </select>
               <DateJumpPicker value={editForm.confirmed_date} onChange={(v) => setEditForm({ ...editForm, confirmed_date: v })} />
-              <select value={SLOT_TIMES.includes(editForm.confirmed_time) ? editForm.confirmed_time : ""} onChange={(e) => setEditForm({ ...editForm, confirmed_time: e.target.value, confirmed_duration_minutes: 120 })} className="px-4 py-3 border rounded-lg">
+              <select value={getLocationSlotTimes(editForm.locationid).includes(editForm.confirmed_time) ? editForm.confirmed_time : ""} onChange={(e) => setEditForm({ ...editForm, confirmed_time: e.target.value, confirmed_duration_minutes: 120 })} className="px-4 py-3 border rounded-lg">
                 <option value="">Quick slot (2 hrs)...</option>
                 {SLOT_TIMES.map((slot) => (
                   <option key={slot} value={slot}>
@@ -5307,6 +5324,11 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                       alert("Please select at least one dog to rebook.");
                       return;
                     }
+                    // Default to the salon these dogs were last booked at, not always Caister.
+                    const lastBooking = customerData
+                      .filter((a) => a.booking_status !== "cancelled" && a.locationid && selectedDogs.some((d) => (a.dogname || "").includes(d)))
+                      .sort((a, b) => (a.confirmed_date || a.date || "").localeCompare(b.confirmed_date || b.date || ""))
+                      .pop();
                     setAddForm({
                       ownername: customer.ownername,
                       email: customer.email || "",
@@ -5314,7 +5336,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                       dogname: selectedDogs.join(" & "),
                       dogbreed: intakeDogByName(selectedDogs[0] || "")?.breed || "",
                       serviceid: preferredService?.[0] || SERVICES[0].id,
-                      locationid: LOCATIONS[0].id,
+                      locationid: openLocationOr(lastBooking?.locationid, selectedLocation),
                       date: new Date().toISOString().split("T")[0],
                       confirmed_time: "",
                       confirmed_duration_minutes: 120,
@@ -5594,13 +5616,15 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
               {diarySlotPersonal && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input value={diarySlotPersonalTitle} onChange={(e) => setDiarySlotPersonalTitle(e.target.value)} placeholder="What is it? e.g. Dentist *" className="px-4 py-3 border rounded-lg" autoFocus />
+                  {getOpenLocations().length > 1 && (
                   <select value={diarySlotForm.locationid} onChange={(e) => setDiarySlotForm({ ...diarySlotForm, locationid: e.target.value })} className="px-4 py-3 border rounded-lg">
-                    {LOCATIONS.map((location) => (
+                    {getOpenLocations().map((location) => (
                       <option key={location.id} value={location.id}>
                         {location.name}
                       </option>
                     ))}
                   </select>
+                  )}
                   <textarea value={diarySlotForm.notes} onChange={(e) => setDiarySlotForm({ ...diarySlotForm, notes: e.target.value })} placeholder="Notes (optional)" className="md:col-span-2 px-4 py-3 border rounded-lg min-h-20" />
                 </div>
               )}
@@ -5660,13 +5684,15 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                     </option>
                   ))}
                 </select>
+                {getOpenLocations().length > 1 && (
                 <select value={diarySlotForm.locationid} onChange={(e) => setDiarySlotForm({ ...diarySlotForm, locationid: e.target.value })} className="px-4 py-3 border rounded-lg">
-                  {LOCATIONS.map((location) => (
+                  {getOpenLocations().map((location) => (
                     <option key={location.id} value={location.id}>
                       {location.name}
                     </option>
                   ))}
                 </select>
+                )}
                 <div className="flex items-center gap-2">
                   <label className="text-xs font-bold text-slate-500 whitespace-nowrap">Number of dogs</label>
                   <input
@@ -5840,17 +5866,19 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                   </option>
                 ))}
               </select>
+              {getOpenLocations().length > 1 && (
               <select value={addForm.locationid} onChange={(e) => setAddForm({ ...addForm, locationid: e.target.value })} className="px-4 py-3 border rounded-lg">
-                {LOCATIONS.map((location) => (
+                {getOpenLocations().map((location) => (
                   <option key={location.id} value={location.id}>
                     {location.name}
                   </option>
                 ))}
               </select>
+              )}
               <DateJumpPicker value={addForm.date} onChange={(v) => setAddForm({ ...addForm, date: v })} jumpFrom={addFormRebookFrom} />
-              <select value={SLOT_TIMES.includes(addForm.confirmed_time) ? addForm.confirmed_time : ""} onChange={(e) => setAddForm({ ...addForm, confirmed_time: e.target.value, confirmed_duration_minutes: 120 })} className="px-4 py-3 border rounded-lg">
+              <select value={getLocationSlotTimes(addForm.locationid).includes(addForm.confirmed_time) ? addForm.confirmed_time : ""} onChange={(e) => setAddForm({ ...addForm, confirmed_time: e.target.value, confirmed_duration_minutes: 120 })} className="px-4 py-3 border rounded-lg">
                 <option value="">Quick slot (2 hrs)...</option>
-                {SLOT_TIMES.map((slot) => (
+                {getLocationSlotTimes(addForm.locationid).map((slot) => (
                   <option key={slot} value={slot} disabled={!addFormAvailableSlots.includes(slot)}>
                     {slot} (2 hrs){!addFormAvailableSlots.includes(slot) ? " — booked" : ""}
                   </option>

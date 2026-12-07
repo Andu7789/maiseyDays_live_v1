@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Page } from "../types";
 import { getUnavailableWeekdays } from "../services/bookingService";
-import { LOCATIONS } from "../constants";
+import { getOpenLocations } from "../constants";
 
 interface FooterProps {
   setPage: (page: Page) => void;
@@ -82,23 +82,20 @@ const Footer: React.FC<FooterProps> = ({ setPage }) => {
             <h4 className="text-white font-bold mb-4">Contact</h4>
             <div className="space-y-4">
               <div className="space-y-4 text-sm">
-                <div>
-                  <p className="font-semibold text-white text-xs">{LOCATIONS[0].name}</p>
-                  <p className="text-xs">{LOCATIONS[0].address}</p>
-                  <p className="text-xs">{LOCATIONS[0].phone}</p>
-                </div>
-                <div className="border-t border-slate-700 pt-2">
-                  <p className="font-semibold text-white text-xs">{LOCATIONS[1].name}</p>
-                  <p className="text-xs">{LOCATIONS[1].address}</p>
-                  <p className="text-xs">{LOCATIONS[1].phone}</p>
-                </div>
+                {getOpenLocations().map((location, i) => (
+                  <div key={location.id} className={i > 0 ? "border-t border-slate-700 pt-2" : undefined}>
+                    <p className="font-semibold text-white text-xs">{location.name}</p>
+                    <p className="text-xs">{location.address}</p>
+                    <p className="text-xs">{location.phone}</p>
+                  </div>
+                ))}
                 <div className="border-t border-slate-700 pt-2 text-xs">
                   <p className="font-semibold text-white">Email</p>
                   <p>hello@maiseydaysdoggrooming.co.uk</p>
                 </div>
                 <div className="border-t border-slate-700 pt-2 text-xs">
                   <p className="font-semibold text-white">{openDays}</p>
-                  <p>9am - 8pm</p>
+                  <p>{getOpenLocations()[0].hours.split(": ").pop()}</p>
                 </div>
               </div>
             </div>
