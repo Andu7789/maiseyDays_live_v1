@@ -134,6 +134,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
   const [priceFixDrafts, setPriceFixDrafts] = useState<Record<string, string>>({});
   const [priceFixSaving, setPriceFixSaving] = useState<Record<string, boolean>>({});
   const [revenueHoverIndex, setRevenueHoverIndex] = useState<number | null>(null);
+  const [nudgePage, setNudgePage] = useState(1);
   const [nudgeSaving, setNudgeSaving] = useState<Record<string, boolean>>({});
   const [activeBookingPhotos, setActiveBookingPhotos] = useState<BookingPhoto[]>([]);
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -2077,9 +2078,20 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         // so the two never disagree.
         const rebookIntervalDays = reminderSettings.days_interval || 28;
         const dueForNudge = scoped.filter(isDueForNudge).sort((a, b) => (a.completed_at || "").localeCompare(b.completed_at || ""));
-        const missingPrice = scoped
-          .filter((a) => isCompleted(a) && !a.missed && (a.actual_price === null || a.actual_price === undefined))
-          .sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || ""));
+        const NUDGE_PAGE_SIZE = 10;
+        const nudgePageCount = Math.max(1, Math.ceil(dueForNudge.length / NUDGE_PAGE_SIZE));
+        const safeNudgePage = Math.min(nudgePage, nudgePageCount);
+        const nudgePageRows = dueForNudge.slice((safeNudgePage - 1) * NUDGE_PAGE_SIZE, safeNudgePage * NUDGE_PAGE_SIZE);
+
+        const hasNoPrice = (a: Appointment) => isCompleted(a) && !a.missed && (a.actual_price === null || a.actual_price === undefined);
+        // The panel focuses on last week and this week, since those are the grooms still fresh
+        // enough to remember what was charged. Anything older is counted but not listed.
+        const lastWeekStart = new Date(weekStart);
+        lastWeekStart.setDate(lastWeekStart.getDate() - 7);
+        const lastWeekStartStr = toDateString(lastWeekStart);
+        const allMissingPrice = scoped.filter(hasNoPrice).sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || ""));
+        const missingPrice = allMissingPrice.filter((a) => (a.completed_at || "").slice(0, 10) >= lastWeekStartStr);
+        const olderMissingCount = allMissingPrice.length - missingPrice.length;
 
         const formsNotSent = customersList.filter((c) => c.intake_status === "not_sent").length;
         const formsAwaiting = customersList.filter((c) => c.intake_status === "sent").length;
@@ -2091,7 +2103,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
           .sort((a, b) => a.schedule.startMinutes - b.schedule.startMinutes);
 
         // Revenue trend: last 8 weeks (including current), from completed bookings' completed_at
-        const weeklyRevenue: { label: string; amount: number; weekStart: string }[] = [];
+        const weeklyRevenue: { label: string; amount: number; weekStart: string; missing: number }[] = [];
         for (let i = 7; i >= 0; i--) {
           const wStart = new Date(weekStart);
           wStart.setDate(wStart.getDate() - i * 7);
@@ -2099,10 +2111,9 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
           wEnd.setDate(wEnd.getDate() + 6);
           const wStartStr = toDateString(wStart);
           const wEndStr = toDateString(wEnd);
-          const amount = scoped
-            .filter((a) => isCompleted(a) && a.completed_at && a.completed_at.slice(0, 10) >= wStartStr && a.completed_at.slice(0, 10) <= wEndStr)
-            .reduce((sum, a) => sum + getBookingRevenue(a).amount, 0);
-          weeklyRevenue.push({ label: wStart.toLocaleDateString("en-GB", { day: "numeric", month: "short" }), amount, weekStart: wStartStr });
+          const inWeek = scoped.filter((a) => isCompleted(a) && a.completed_at && a.completed_at.slice(0, 10) >= wStartStr && a.completed_at.slice(0, 10) <= wEndStr);
+          const amount = inWeek.reduce((sum, a) => sum + getBookingRevenue(a).amount, 0);
+          weeklyRevenue.push({ label: wStart.toLocaleDateString("en-GB", { day: "numeric", month: "short" }), amount, weekStart: wStartStr, missing: inWeek.filter(hasNoPrice).length });
         }
         const maxWeekly = Math.max(1, ...weeklyRevenue.map((w) => w.amount));
 
@@ -2112,11 +2123,6 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         })
           .filter((s) => s.count > 0)
           .sort((a, b) => b.revenue - a.revenue);
-
-        const locationStats = LOCATIONS.map((loc) => {
-          const locBookings = appointments.filter((a) => a.locationid === loc.id && isCompleted(a) && a.completed_at && a.completed_at.slice(0, 7) === monthKey);
-          return { location: loc, count: locBookings.length, revenue: locBookings.reduce((sum, a) => sum + getBookingRevenue(a).amount, 0) };
-        });
 
         const fmtMoney = (n: number) => `£${Math.round(n).toLocaleString("en-GB")}`;
 
@@ -2280,7 +2286,9 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
 
               <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
                 <h3 className="text-lg font-black text-slate-800 mb-1">📈 Revenue — Last 8 Weeks</h3>
-                <p className="text-xs text-slate-400 mb-4">From completed grooms. Weeks without a recorded price use the estimated service price.</p>
+                <p className="text-xs text-slate-400 mb-4">
+                  From completed grooms. Grooms without a recorded price use the estimated service price, and weeks with an amber number still have prices to add.
+                </p>
                 <div className="flex items-end gap-2 h-40">
                   {weeklyRevenue.map((w, i) => (
                     <div
@@ -2289,8 +2297,25 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                       onMouseEnter={() => setRevenueHoverIndex(i)}
                       onMouseLeave={() => setRevenueHoverIndex(null)}
                     >
-                      {revenueHoverIndex === i && <div className="absolute -top-7 bg-slate-800 text-white text-xs font-bold px-2 py-1 rounded-lg whitespace-nowrap z-10">{fmtMoney(w.amount)}</div>}
-                      <div className={`w-full rounded-t-[4px] transition-all ${i === weeklyRevenue.length - 1 ? "bg-emerald-600" : "bg-emerald-300"}`} style={{ height: `${Math.max(4, (w.amount / maxWeekly) * 100)}%` }} />
+                      {revenueHoverIndex === i && (
+                        <div className="absolute -top-7 bg-slate-800 text-white text-xs font-bold px-2 py-1 rounded-lg whitespace-nowrap z-10">
+                          {fmtMoney(w.amount)}
+                          {w.missing > 0 ? ` (${w.missing} estimated)` : ""}
+                        </div>
+                      )}
+                      {w.missing > 0 && (
+                        <span
+                          className="mb-1 min-w-5 h-5 px-1 rounded-full bg-amber-100 border border-amber-400 text-amber-800 text-[10px] font-black flex items-center justify-center"
+                          title={`${w.missing} groom${w.missing !== 1 ? "s" : ""} this week without a recorded price`}
+                          aria-label={`${w.missing} groom${w.missing !== 1 ? "s" : ""} without a recorded price`}
+                        >
+                          {w.missing}
+                        </span>
+                      )}
+                      <div
+                        className={`w-full rounded-t-[4px] transition-all ${w.missing > 0 ? "border-2 border-dashed border-amber-400 " : ""}${i === weeklyRevenue.length - 1 ? "bg-emerald-600" : "bg-emerald-300"}`}
+                        style={{ height: `${Math.max(4, (w.amount / maxWeekly) * 100)}%` }}
+                      />
                       <div className="text-[10px] text-slate-400 font-bold mt-1.5 whitespace-nowrap">{w.label}</div>
                     </div>
                   ))}
@@ -2307,36 +2332,69 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
               {dueForNudge.length === 0 ? (
                 <div className="text-center py-8 text-slate-400 text-sm">Nobody's overdue for a nudge right now. 🎉</div>
               ) : (
-                <div className="space-y-3">
-                  {dueForNudge.map((apt) => {
-                    const daysSince = Math.floor((now.getTime() - new Date(apt.completed_at!).getTime()) / (1000 * 60 * 60 * 24));
-                    const saving = nudgeSaving[apt.id!];
-                    return (
-                      <div key={apt.id} className="flex flex-wrap items-center justify-between gap-3 p-4 bg-purple-50 border border-purple-200 rounded-xl">
-                        <div className="min-w-0">
-                          <div className="font-bold text-slate-800 text-sm">
-                            🐕 {apt.dogname} <span className="font-medium text-slate-500">— {apt.ownername}</span>
-                          </div>
-                          <div className="text-xs text-slate-500">
-                            Last groom: {services.find((s) => s.id === apt.serviceid)?.name || apt.serviceid} on {new Date(apt.completed_at!).toLocaleDateString("en-GB")} ·{" "}
-                            <span className="font-bold text-purple-700">{daysSince} days ago</span>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap gap-2 shrink-0">
-                          <button disabled={saving} onClick={() => handleNudgeWhatsApp(apt)} title="Opens WhatsApp with a friendly nudge message ready to send" className="bg-green-500 hover:bg-green-600 disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg">
-                            📱 WhatsApp
-                          </button>
-                          <button disabled={saving} onClick={() => handleMarkNudgeContacted(apt)} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg">
-                            {saving ? "..." : "✓ I've Contacted Them"}
-                          </button>
-                          <button disabled={saving} onClick={() => handleMarkNudgeClosed(apt)} className="bg-slate-200 hover:bg-slate-300 disabled:opacity-50 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">
-                            Not Returning
-                          </button>
-                        </div>
+                <>
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                        <tr>
+                          <th scope="col" className="px-4 py-3 font-bold">Dog</th>
+                          <th scope="col" className="px-4 py-3 font-bold">Owner</th>
+                          <th scope="col" className="px-4 py-3 font-bold">Last groom</th>
+                          <th scope="col" className="px-4 py-3 font-bold">Days ago</th>
+                          <th scope="col" className="px-4 py-3 font-bold text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {nudgePageRows.map((apt) => {
+                          const daysSince = Math.floor((now.getTime() - new Date(apt.completed_at!).getTime()) / (1000 * 60 * 60 * 24));
+                          const saving = nudgeSaving[apt.id!];
+                          return (
+                            <tr key={apt.id} className="hover:bg-purple-50/50">
+                              <td className="px-4 py-3 font-bold text-slate-800 whitespace-nowrap">🐕 {apt.dogname}</td>
+                              <td className="px-4 py-3 text-slate-700">{apt.ownername}</td>
+                              <td className="px-4 py-3 text-slate-600">
+                                {services.find((s) => s.id === apt.serviceid)?.name || apt.serviceid}
+                                <span className="block text-xs text-slate-500">{new Date(apt.completed_at!).toLocaleDateString("en-GB")}</span>
+                              </td>
+                              <td className="px-4 py-3 font-bold text-purple-700 whitespace-nowrap">{daysSince}</td>
+                              <td className="px-4 py-3">
+                                <div className="flex flex-wrap justify-end gap-2">
+                                  <button disabled={saving} onClick={() => handleNudgeWhatsApp(apt)} title="Opens WhatsApp with a friendly nudge message ready to send" className="bg-green-500 hover:bg-green-600 disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg">
+                                    📱 WhatsApp
+                                  </button>
+                                  <button disabled={saving} onClick={() => handleMarkNudgeContacted(apt)} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg">
+                                    {saving ? "..." : "✓ Contacted"}
+                                  </button>
+                                  <button disabled={saving} onClick={() => handleMarkNudgeClosed(apt)} className="bg-slate-200 hover:bg-slate-300 disabled:opacity-50 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">
+                                    Not Returning
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="flex items-center justify-between mt-3 text-xs text-slate-500">
+                    <span>
+                      Showing {(safeNudgePage - 1) * NUDGE_PAGE_SIZE + 1} to {Math.min(safeNudgePage * NUDGE_PAGE_SIZE, dueForNudge.length)} of {dueForNudge.length}
+                    </span>
+                    {nudgePageCount > 1 && (
+                      <div className="flex items-center gap-2">
+                        <button disabled={safeNudgePage <= 1} onClick={() => setNudgePage(safeNudgePage - 1)} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold text-slate-700">
+                          Previous
+                        </button>
+                        <span className="font-bold">
+                          Page {safeNudgePage} of {nudgePageCount}
+                        </span>
+                        <button disabled={safeNudgePage >= nudgePageCount} onClick={() => setNudgePage(safeNudgePage + 1)} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold text-slate-700">
+                          Next
+                        </button>
                       </div>
-                    );
-                  })}
-                </div>
+                    )}
+                  </div>
+                </>
               )}
             </div>
 
@@ -2367,12 +2425,16 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
               </div>
 
               <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
-                <h3 className="text-lg font-black text-slate-800 mb-4">💷 Record Missing Prices</h3>
+                <h3 className="text-lg font-black text-slate-800 mb-1">💷 Record Missing Prices</h3>
+                <p className="text-xs text-slate-400 mb-4">
+                  Grooms from last week and this week with no price recorded yet.
+                  {missingPrice.length > 0 && <span className="font-bold text-amber-700"> {missingPrice.length} to add.</span>}
+                </p>
                 {missingPrice.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400 text-sm">All completed grooms have a recorded price. 🎉</div>
+                  <div className="text-center py-8 text-slate-400 text-sm">Every groom from the last two weeks has a recorded price. 🎉</div>
                 ) : (
-                  <div className="space-y-3">
-                    {missingPrice.slice(0, 5).map((apt) => (
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {missingPrice.map((apt) => (
                       <div key={apt.id} className="flex items-center justify-between gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
                         <div className="min-w-0">
                           <div className="font-bold text-slate-800 text-sm truncate">🐕 {apt.dogname}</div>
@@ -2397,29 +2459,15 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                         </div>
                       </div>
                     ))}
-                    {missingPrice.length > 5 && <p className="text-xs text-slate-400 text-center">+{missingPrice.length - 5} more — open each booking to record its price.</p>}
                   </div>
+                )}
+                {olderMissingCount > 0 && (
+                  <p className="text-xs text-slate-400 text-center mt-3">
+                    {olderMissingCount} older groom{olderMissingCount !== 1 ? "s" : ""} also without a price. Open the booking in the Bookings tab to add {olderMissingCount !== 1 ? "them" : "it"}.
+                  </p>
                 )}
               </div>
             </div>
-
-            {/* Location breakdown */}
-            {selectedLocation === ALL_LOCATIONS && LOCATIONS.length > 1 && (
-              <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
-                <h3 className="text-lg font-black text-slate-800 mb-4">📍 This Month by Location</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  {locationStats.map((l) => (
-                    <div key={l.location.id} className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-                      <div className="font-bold text-slate-800 text-sm">{l.location.name}</div>
-                      <div className="text-2xl font-black text-teal-600 mt-1">{fmtMoney(l.revenue)}</div>
-                      <div className="text-xs text-slate-400">
-                        {l.count} groom{l.count !== 1 ? "s" : ""}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         );
       })()}
