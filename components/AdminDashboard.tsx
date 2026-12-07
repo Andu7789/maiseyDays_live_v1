@@ -1373,6 +1373,27 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
     }
   };
 
+  // One-click DNA (did not attend) toggle from the booking screen. Reuses the missed-appointment
+  // flag, so the warning on the customer's next booking and the £0 revenue rule still apply.
+  const handleToggleDNA = async () => {
+    if (!activeBooking?.id) return;
+    const undo = !!activeBooking.missed;
+    if (!window.confirm(undo ? `Remove the DNA mark from ${activeBooking.dogname}?` : `Mark ${activeBooking.dogname} as DNA (did not attend)?`)) return;
+    setIsWorking(true);
+    try {
+      const updates = undo
+        ? { missed: false, missed_reason: null, missed_at: null }
+        : { missed: true, missed_reason: activeBooking.missed_reason || "DNA (did not attend)", missed_at: new Date().toISOString() };
+      await updateAppointment(activeBooking.id, updates);
+      setActiveBooking({ ...activeBooking, ...updates });
+      await loadData();
+    } catch (error: any) {
+      alert(error.message || "Could not update the DNA mark.");
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
   const handleQuickSetPrice = async (apt: Appointment) => {
     if (!apt.id) return;
     const draft = priceFixDrafts[apt.id];
@@ -3555,6 +3576,11 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
               <button disabled={isWorking} onClick={() => activeBooking && openNewBookingForCustomer(activeBooking)} title="Start a fresh booking for this customer on another date — this booking stays untouched" className="bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white px-5 py-2 rounded-lg font-bold">
                 ＋ Create New Booking
               </button>
+              {activeBooking?.booking_status !== "cancelled" && (
+                <button disabled={isWorking} onClick={handleToggleDNA} title="Customer did not attend. Shows purple in the diary" className={`disabled:opacity-60 px-5 py-2 rounded-lg font-bold ${activeBooking?.missed ? "bg-white border-2 border-purple-600 text-purple-700 hover:bg-purple-50" : "bg-purple-600 hover:bg-purple-700 text-white"}`}>
+                  {activeBooking?.missed ? "Undo DNA" : "DNA"}
+                </button>
+              )}
               <button onClick={closeUpdateModal} className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2 rounded-lg font-bold">
                 Close
               </button>
@@ -4194,6 +4220,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
 
         const chipStyle = (apt: Appointment) => {
           if (isPersonalAppointment(apt)) return "bg-slate-700 border-slate-800 text-white";
+          if (apt.missed) return "bg-purple-600 border-purple-800 text-white";
           const status = apt.booking_status || apt.status || "pending";
           if (status === "completed") return "bg-blue-50 border-blue-200 text-blue-800";
           if (status === "confirmed") return "bg-emerald-50 border-emerald-300 text-emerald-800";
