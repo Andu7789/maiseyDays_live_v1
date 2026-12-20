@@ -63,9 +63,8 @@ serve(async (req: Request) => {
       });
     }
 
-    // Group by location
-    const caisterApts = appointments.filter(apt => apt.locationid === 'caister');
-    const hemsbyApts = appointments.filter(apt => apt.locationid === 'hemsby');
+    // Hemsby is the only salon now (Caister has closed), so every appointment is listed together.
+    const hemsbyApts = appointments;
 
     const totalRevenue = appointments.reduce((sum, apt) => {
       const servicePrice = apt.serviceid === 'full-groom' ? 35 :
@@ -104,13 +103,8 @@ ${tomorrow.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month:
 📊 OVERVIEW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Total Appointments: ${appointments.length}
-Caister: ${caisterApts.length} | Hemsby: ${hemsbyApts.length}
 Estimated Revenue: £${totalRevenue}
 
-
-🏢 CAISTER BRANCH (${caisterApts.length} appointments)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${formatAppointmentList(caisterApts)}
 
 🏡 HEMSBY BRANCH (${hemsbyApts.length} appointments)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -158,7 +152,6 @@ View full schedule: https://maiseydays.com/admin
       success: true,
       sent: 1,
       appointments: appointments.length,
-      caister: caisterApts.length,
       hemsby: hemsbyApts.length,
       revenue: totalRevenue,
     }), {

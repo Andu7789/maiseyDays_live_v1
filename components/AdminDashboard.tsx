@@ -16,7 +16,7 @@ import { PayoutsPanel } from "./PayoutsPanel";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-// First of the given salons that is still open for bookings, else the first open salon (Caister has closed).
+// First of the given salons that is still open for bookings, else the first open salon.
 const openLocationOr = (...ids: (string | null | undefined)[]): string => ids.find((id) => id && LOCATIONS.some((l) => l.id === id && !isLocationClosed(l))) || getOpenLocations()[0].id;
 
 // Bookings are normally taken within each location's slot hours (Caister 8am to 8pm,
@@ -2033,7 +2033,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         <button onClick={() => setSelectedLocation(ALL_LOCATIONS)} className={`px-6 py-3 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${selectedLocation === ALL_LOCATIONS ? "border-teal-600 bg-teal-50 text-teal-700" : "border-slate-200 text-slate-500"}`}>
           All Locations
         </button>
-        {LOCATIONS.map((l) => (
+        {getOpenLocations().map((l) => (
           <button key={l.id} onClick={() => setSelectedLocation(l.id)} className={`px-6 py-3 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${selectedLocation === l.id ? "border-teal-600 bg-teal-50 text-teal-700" : "border-slate-200 text-slate-500"}`}>
             {l.name}
           </button>
@@ -2845,7 +2845,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       )}
 
       {view === "unavailable" && (() => {
-        const locationLabel = (id: string | null) => (id ? LOCATIONS.find((l) => l.id === id)?.name || id : "Both Locations");
+        const locationLabel = (id: string | null) => (id ? LOCATIONS.find((l) => l.id === id)?.name || id : "All Locations");
         const sortedDayEntries = [...unavailableDayEntries].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
         const timeRangeLabel = (e: UnavailabilityEntry) => (e.start_time ? ` ${e.start_time.slice(0, 5)}–${(e.end_time || e.start_time).slice(0, 5)}` : "");
         const weekdayLabelFor = (idx: number) => {
@@ -2865,8 +2865,8 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
               <input type="date" id="newDate" className="flex-1 min-w-[160px] px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
               <input type="text" placeholder="Reason (e.g., Holiday, Renovation)" id="newReason" className="flex-1 min-w-[200px] px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
               <select value={newDateLocationScope} onChange={(e) => setNewDateLocationScope(e.target.value)} className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
-                <option value="">Both Locations</option>
-                {LOCATIONS.map((l) => (
+                <option value="">All Locations</option>
+                {getOpenLocations().map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
                   </option>
@@ -2905,8 +2905,8 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
               </div>
               <input type="text" placeholder="Reason (e.g., Annual leave)" value={rangeReason} onChange={(e) => setRangeReason(e.target.value)} className="flex-1 min-w-[200px] px-4 py-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
               <select value={rangeLocationScope} onChange={(e) => setRangeLocationScope(e.target.value)} className="px-4 py-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
-                <option value="">Both Locations</option>
-                {LOCATIONS.map((l) => (
+                <option value="">All Locations</option>
+                {getOpenLocations().map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
                   </option>
@@ -2970,8 +2970,8 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
             <p className="text-slate-600 mb-4">Select days of the week that are permanently closed. Choose which location this applies to before toggling a day.</p>
             <div className="mb-6">
               <select value={recurringLocationScope} onChange={(e) => setRecurringLocationScope(e.target.value)} className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
-                <option value="">Both Locations</option>
-                {LOCATIONS.map((l) => (
+                <option value="">All Locations</option>
+                {getOpenLocations().map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
                   </option>

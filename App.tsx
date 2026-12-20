@@ -511,7 +511,7 @@ Message: ${enquiryData.message}
             {/* Hero Section */}
             <section className="relative h-[85vh] min-h-[600px] flex items-center overflow-hidden">
               <div className="absolute inset-0 z-0">
-                <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=2000" alt="Happy dog being groomed at Maisey Days Dog Grooming, dog groomer in Caister-on-Sea and Hemsby, Norfolk" className="w-full h-full object-cover object-[center_20%] brightness-[0.75]" />
+                <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=2000" alt="Happy dog being groomed at Maisey Days Dog Grooming, dog groomer in Hemsby, Norfolk" className="w-full h-full object-cover object-[center_20%] brightness-[0.75]" />
               </div>
               <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white w-full">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
