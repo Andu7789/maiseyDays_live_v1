@@ -17,6 +17,9 @@ import { PayoutsPanel } from "./PayoutsPanel";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // First of the given salons that is still open for bookings, else the first open salon.
+// With one salon open (Hemsby), salon pickers and "· Hemsby Branch" labels are hidden.
+// The dashboard still shows every booking, so past Caister bookings stay in history and rebook lists.
+const singleOpenSalon = (): boolean => getOpenLocations().length === 1;
 const openLocationOr = (...ids: (string | null | undefined)[]): string => ids.find((id) => id && LOCATIONS.some((l) => l.id === id && !isLocationClosed(l))) || getOpenLocations()[0].id;
 
 // Bookings are normally taken within each location's slot hours (Caister 8am to 8pm,
@@ -2029,7 +2032,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       )}
 
       {/* Salon choice doesn't affect the QR code or payouts, so keep it out of the way there. */}
-      <div className={`mb-8 flex gap-4 ${minimal ? "flex-col" : "overflow-x-auto pb-2"} ${view === "qr" || view === "payouts" ? "hidden" : ""}`}>
+      <div className={`mb-8 flex gap-4 ${minimal ? "flex-col" : "overflow-x-auto pb-2"} ${view === "qr" || view === "payouts" || singleOpenSalon() ? "hidden" : ""}`}>
         <button onClick={() => setSelectedLocation(ALL_LOCATIONS)} className={`px-6 py-3 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${selectedLocation === ALL_LOCATIONS ? "border-teal-600 bg-teal-50 text-teal-700" : "border-slate-200 text-slate-500"}`}>
           All Locations
         </button>
@@ -2314,7 +2317,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                           </div>
                           <div className="text-xs text-slate-500 truncate">
                             {services.find((s) => s.id === apt.serviceid)?.name || apt.serviceid}
-                            {selectedLocation === ALL_LOCATIONS ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name || ""}` : ""}
+                            {selectedLocation === ALL_LOCATIONS && !singleOpenSalon() ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name || ""}` : ""}
                           </div>
                         </div>
                         <div className="text-sm font-black text-slate-700 shrink-0 ml-2">{schedule.timeLabel}</div>
@@ -2689,7 +2692,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                           <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold">{apt.requested_time_preference || apt.time || "no preference"}</span>
                           {" · "}
                           {services.find((s) => s.id === apt.serviceid)?.name || apt.serviceid}
-                          {selectedLocation === ALL_LOCATIONS ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name || ""}` : ""}
+                          {selectedLocation === ALL_LOCATIONS && !singleOpenSalon() ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name || ""}` : ""}
                         </div>
                       </div>
                       <div className="flex flex-wrap items-end gap-3">
@@ -2845,7 +2848,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       )}
 
       {view === "unavailable" && (() => {
-        const locationLabel = (id: string | null) => (id ? LOCATIONS.find((l) => l.id === id)?.name || id : "All Locations");
+        const locationLabel = (id: string | null) => (id ? LOCATIONS.find((l) => l.id === id)?.name || id : singleOpenSalon() ? "" : "All Locations");
         const sortedDayEntries = [...unavailableDayEntries].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
         const timeRangeLabel = (e: UnavailabilityEntry) => (e.start_time ? ` ${e.start_time.slice(0, 5)}–${(e.end_time || e.start_time).slice(0, 5)}` : "");
         const weekdayLabelFor = (idx: number) => {
@@ -2864,14 +2867,16 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
             <div className="flex flex-wrap gap-4">
               <input type="date" id="newDate" className="flex-1 min-w-[160px] px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
               <input type="text" placeholder="Reason (e.g., Holiday, Renovation)" id="newReason" className="flex-1 min-w-[200px] px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
-              <select value={newDateLocationScope} onChange={(e) => setNewDateLocationScope(e.target.value)} className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
-                <option value="">All Locations</option>
-                {getOpenLocations().map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+              {!singleOpenSalon() && (
+                <select value={newDateLocationScope} onChange={(e) => setNewDateLocationScope(e.target.value)} className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
+                  <option value="">All Locations</option>
+                  {getOpenLocations().map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              )}
               <button
                 onClick={() => {
                   const dateInput = document.getElementById("newDate") as HTMLInputElement;
@@ -2904,14 +2909,16 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                 <input type="date" value={rangeEnd} onChange={(e) => setRangeEnd(e.target.value)} className="px-4 py-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <input type="text" placeholder="Reason (e.g., Annual leave)" value={rangeReason} onChange={(e) => setRangeReason(e.target.value)} className="flex-1 min-w-[200px] px-4 py-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500" />
-              <select value={rangeLocationScope} onChange={(e) => setRangeLocationScope(e.target.value)} className="px-4 py-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
-                <option value="">All Locations</option>
-                {getOpenLocations().map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+              {!singleOpenSalon() && (
+                <select value={rangeLocationScope} onChange={(e) => setRangeLocationScope(e.target.value)} className="px-4 py-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
+                  <option value="">All Locations</option>
+                  {getOpenLocations().map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              )}
               <button
                 disabled={rangeSaving}
                 onClick={async () => {
@@ -2967,16 +2974,18 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
 
           <div className="border-t pt-8 mt-8">
             <h3 className="text-lg font-bold text-slate-800 mb-4">Recurring Unavailable Days</h3>
-            <p className="text-slate-600 mb-4">Select days of the week that are permanently closed. Choose which location this applies to before toggling a day.</p>
+            <p className="text-slate-600 mb-4">Select days of the week that are permanently closed.{singleOpenSalon() ? "" : " Choose which location this applies to before toggling a day."}</p>
             <div className="mb-6">
-              <select value={recurringLocationScope} onChange={(e) => setRecurringLocationScope(e.target.value)} className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
-                <option value="">All Locations</option>
-                {getOpenLocations().map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+              {!singleOpenSalon() && (
+                <select value={recurringLocationScope} onChange={(e) => setRecurringLocationScope(e.target.value)} className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500 font-bold">
+                  <option value="">All Locations</option>
+                  {getOpenLocations().map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
               {DAYS.map((day, idx) => {
@@ -4349,7 +4358,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         const diarySlots = (() => {
           const toMins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
           const toLabel = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-          const starts = (selectedLocation === ALL_LOCATIONS ? SLOT_TIMES : getLocationSlotTimes(selectedLocation)).map(toMins);
+          const starts = (selectedLocation === ALL_LOCATIONS ? (singleOpenSalon() ? getLocationSlotTimes(getOpenLocations()[0].id) : SLOT_TIMES) : getLocationSlotTimes(selectedLocation)).map(toMins);
           const visibleDates = new Set([...weekDates, toDateString(diaryMobileDate)]);
           for (const { schedule } of scheduled) {
             if (!visibleDates.has(schedule.date)) continue;
@@ -4597,7 +4606,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                               <span className="block text-xs font-medium opacity-75 mt-0.5 break-words">
                                 {!isStandardSlot || isPersonalAppointment(apt) ? `⏰ ${schedule.timeLabel}–${endLabel}${isPersonalAppointment(apt) ? "" : " · "}` : ""}
                                 {isPersonalAppointment(apt) ? "Personal" : services.find((s) => s.id === apt.serviceid)?.name || apt.serviceid}
-                                {selectedLocation === ALL_LOCATIONS ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name?.split(" ")[0] || ""}` : ""}
+                                {selectedLocation === ALL_LOCATIONS && !singleOpenSalon() ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name?.split(" ")[0] || ""}` : ""}
                               </span>
                             </button>
                           );
@@ -4661,7 +4670,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                                 <span className="block break-words whitespace-normal font-medium opacity-75 leading-snug">
                                   {!isStandardSlot || isPersonalAppointment(apt) ? `⏰ ${schedule.timeLabel}–${endLabel}${isPersonalAppointment(apt) ? "" : " · "}` : ""}
                                   {isPersonalAppointment(apt) ? "" : services.find((s) => s.id === apt.serviceid)?.name?.split(" ")[0] || apt.serviceid}
-                                  {selectedLocation === ALL_LOCATIONS ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name?.split(" ")[0] || ""}` : ""}
+                                  {selectedLocation === ALL_LOCATIONS && !singleOpenSalon() ? ` · ${LOCATIONS.find((l) => l.id === apt.locationid)?.name?.split(" ")[0] || ""}` : ""}
                                 </span>
                               </button>
                             );
