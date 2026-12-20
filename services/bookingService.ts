@@ -255,7 +255,7 @@ export const getAppointments = async (): Promise<Appointment[]> => {
   }
 };
 
-const ENHANCED_BOOKING_COLUMNS = ["requested_time_preference", "confirmed_date", "confirmed_time", "confirmed_duration_minutes", "is_confirmed", "confirmed_at", "confirmation_sent_at", "booking_source", "calendar_event_id", "calendar_sync_status", "calendar_last_synced_at", "calendar_last_error", "number_of_dogs", "actual_price", "rebook_contacted_at", "rebook_closed_at"];
+const ENHANCED_BOOKING_COLUMNS = ["requested_time_preference", "confirmed_date", "confirmed_time", "confirmed_duration_minutes", "is_confirmed", "confirmed_at", "confirmation_sent_at", "booking_source", "calendar_event_id", "calendar_sync_status", "calendar_last_synced_at", "calendar_last_error", "number_of_dogs", "actual_price", "payment_method", "rebook_contacted_at", "rebook_closed_at"];
 
 const isSchemaColumnCacheError = (error: any) => {
   const message = String(error?.message || "").toLowerCase();

@@ -132,6 +132,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
   const [missedBooking, setMissedBooking] = useState<Appointment | null>(null);
   const [missedReasonInput, setMissedReasonInput] = useState<string>("");
   const [priceFixDrafts, setPriceFixDrafts] = useState<Record<string, string>>({});
+  const [priceFixMethods, setPriceFixMethods] = useState<Record<string, "" | "cash" | "card">>({});
   const [priceFixSaving, setPriceFixSaving] = useState<Record<string, boolean>>({});
   const [revenueHoverIndex, setRevenueHoverIndex] = useState<number | null>(null);
   const [nudgePage, setNudgePage] = useState(1);
@@ -280,6 +281,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
     deposit_notes: "",
     deposit_paid_at: null as string | null,
     actual_price: "" as string | number,
+    payment_method: "" as "" | "cash" | "card",
     estimated_price: "" as string | number,
   });
 
@@ -1097,6 +1099,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       deposit_notes: booking.deposit_notes || "",
       deposit_paid_at: booking.deposit_paid_at || null,
       actual_price: booking.actual_price ?? "",
+      payment_method: booking.payment_method ?? "",
       estimated_price: booking.estimated_price ?? getServiceBasePrice(booking.serviceid) * (booking.number_of_dogs || 1),
     });
     setNewPhotoType("before");
@@ -1231,6 +1234,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         deposit_paid_at: editForm.deposit_paid ? new Date().toISOString() : null,
         deposit_notes: editForm.deposit_notes,
         actual_price: editForm.actual_price === "" ? null : Number(editForm.actual_price),
+        payment_method: editForm.payment_method || null,
         estimated_price: editForm.estimated_price === "" ? null : Number(editForm.estimated_price),
       });
       await loadData();
@@ -1401,7 +1405,7 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
     if (draft === undefined || draft === "") return;
     setPriceFixSaving((prev) => ({ ...prev, [apt.id!]: true }));
     try {
-      await updateAppointment(apt.id, { actual_price: Number(draft) });
+      await updateAppointment(apt.id, { actual_price: Number(draft), payment_method: priceFixMethods[apt.id] || null });
       await loadData();
     } catch (error: any) {
       alert(error.message || "Could not save the price.");
@@ -2117,6 +2121,42 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         }
         const maxWeekly = Math.max(1, ...weeklyRevenue.map((w) => w.amount));
 
+        // Cash vs card split of what was taken. Grooms with no payment method recorded
+        // are counted as "not set" so the three always add up to the revenue total.
+        const splitByMethod = (list: Appointment[]) => {
+          const totals = { cash: 0, card: 0, unset: 0, unsetCount: 0 };
+          list.forEach((a) => {
+            const amount = getBookingRevenue(a).amount;
+            if (a.payment_method === "cash") totals.cash += amount;
+            else if (a.payment_method === "card") totals.card += amount;
+            else if (amount > 0) {
+              totals.unset += amount;
+              totals.unsetCount += 1;
+            }
+          });
+          return totals;
+        };
+        const completedBetween = (startStr: string, endStr: string) =>
+          scoped.filter((a) => isCompleted(a) && a.completed_at && a.completed_at.slice(0, 10) >= startStr && a.completed_at.slice(0, 10) <= endStr);
+
+        const weeklyPayments = weeklyRevenue
+          .map((w) => {
+            const end = new Date(`${w.weekStart}T00:00:00`);
+            end.setDate(end.getDate() + 6);
+            return { label: w.label, weekStart: w.weekStart, ...splitByMethod(completedBetween(w.weekStart, toDateString(end))) };
+          })
+          .reverse();
+
+        const monthlyPayments: { label: string; key: string; cash: number; card: number; unset: number; unsetCount: number }[] = [];
+        for (let i = 0; i < 6; i++) {
+          const m = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`;
+          const inMonth = scoped.filter((a) => isCompleted(a) && a.completed_at && a.completed_at.slice(0, 7) === key);
+          monthlyPayments.push({ label: m.toLocaleDateString("en-GB", { month: "long", year: "numeric" }), key, ...splitByMethod(inMonth) });
+        }
+        const thisWeekPayments = weeklyPayments[0];
+        const thisMonthPayments = monthlyPayments[0];
+
         const serviceStats = services.map((s) => {
           const bookingsForService = completedThisMonth.filter((a) => a.serviceid === s.id);
           return { service: s, count: bookingsForService.length, revenue: bookingsForService.reduce((sum, a) => sum + getBookingRevenue(a).amount, 0) };
@@ -2301,6 +2341,10 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                         <div className="absolute -top-7 bg-slate-800 text-white text-xs font-bold px-2 py-1 rounded-lg whitespace-nowrap z-10">
                           {fmtMoney(w.amount)}
                           {w.missing > 0 ? ` (${w.missing} estimated)` : ""}
+                          {(() => {
+                            const p = weeklyPayments.find((x) => x.weekStart === w.weekStart);
+                            return p && (p.cash > 0 || p.card > 0) ? ` · 💵 ${fmtMoney(p.cash)} · 💳 ${fmtMoney(p.card)}` : "";
+                          })()}
                         </div>
                       )}
                       {w.missing > 0 && (
@@ -2320,6 +2364,75 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* Cash vs card takings */}
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+              <h3 className="text-lg font-black text-slate-800 mb-1">💷 Cash vs Card</h3>
+              <p className="text-xs text-slate-400 mb-4">
+                Takings from completed grooms, split by how the customer paid. Set "Paid by" next to the price charged on each booking. "Not set" is grooms with no payment method recorded yet.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                {[
+                  { title: "This Week", p: thisWeekPayments },
+                  { title: "This Month", p: thisMonthPayments },
+                ].map(({ title, p }) => (
+                  <div key={title} className="p-4 rounded-2xl border border-slate-200 bg-slate-50">
+                    <div className="text-xs font-bold text-slate-400 uppercase mb-2">{title}</div>
+                    <div className="flex flex-wrap gap-x-6 gap-y-2 items-end">
+                      <div>
+                        <div className="text-xs font-bold text-slate-500">💵 Cash</div>
+                        <div className="text-2xl font-black text-emerald-700">{fmtMoney(p.cash)}</div>
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-slate-500">💳 Card</div>
+                        <div className="text-2xl font-black text-sky-700">{fmtMoney(p.card)}</div>
+                      </div>
+                      {p.unset > 0 && (
+                        <div>
+                          <div className="text-xs font-bold text-slate-500">Not set</div>
+                          <div className="text-2xl font-black text-amber-600">{fmtMoney(p.unset)}</div>
+                          <div className="text-[10px] text-slate-400">{p.unsetCount} groom{p.unsetCount !== 1 ? "s" : ""}</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {[
+                  { title: "By Week", rows: weeklyPayments.map((w) => ({ key: w.weekStart, label: `w/c ${w.label}`, cash: w.cash, card: w.card, unset: w.unset })) },
+                  { title: "By Month", rows: monthlyPayments.map((m) => ({ key: m.key, label: m.label, cash: m.cash, card: m.card, unset: m.unset })) },
+                ].map(({ title, rows }) => (
+                  <div key={title}>
+                    <h4 className="text-sm font-bold text-slate-600 mb-2">{title}</h4>
+                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                      <table className="w-full text-sm text-left">
+                        <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                          <tr>
+                            <th scope="col" className="px-3 py-2 font-bold">{title === "By Week" ? "Week" : "Month"}</th>
+                            <th scope="col" className="px-3 py-2 font-bold text-right">Cash</th>
+                            <th scope="col" className="px-3 py-2 font-bold text-right">Card</th>
+                            <th scope="col" className="px-3 py-2 font-bold text-right">Not set</th>
+                            <th scope="col" className="px-3 py-2 font-bold text-right">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((r, i) => (
+                            <tr key={r.key} className={`border-t border-slate-100 ${i === 0 ? "font-bold" : ""}`}>
+                              <td className="px-3 py-2 text-slate-700 whitespace-nowrap">{r.label}</td>
+                              <td className="px-3 py-2 text-right text-emerald-700">{fmtMoney(r.cash)}</td>
+                              <td className="px-3 py-2 text-right text-sky-700">{fmtMoney(r.card)}</td>
+                              <td className={`px-3 py-2 text-right ${r.unset > 0 ? "text-amber-600" : "text-slate-300"}`}>{fmtMoney(r.unset)}</td>
+                              <td className="px-3 py-2 text-right text-slate-800">{fmtMoney(r.cash + r.card + r.unset)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -2453,6 +2566,16 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                             placeholder={`${getBookingRevenue(apt).amount}`}
                             className="w-20 px-2 py-1.5 border border-slate-200 rounded-lg text-sm"
                           />
+                          <select
+                            aria-label="Paid by cash or card"
+                            value={priceFixMethods[apt.id!] ?? ""}
+                            onChange={(e) => setPriceFixMethods((prev) => ({ ...prev, [apt.id!]: e.target.value as "" | "cash" | "card" }))}
+                            className="px-1.5 py-1.5 border border-slate-200 rounded-lg text-sm bg-white"
+                          >
+                            <option value="">Paid by…</option>
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                          </select>
                           <button disabled={priceFixSaving[apt.id!]} onClick={() => handleQuickSetPrice(apt)} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
                             {priceFixSaving[apt.id!] ? "..." : "Save"}
                           </button>
@@ -3528,6 +3651,16 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
                   placeholder={`${getServiceBasePrice(editForm.serviceid) * editForm.number_of_dogs} (estimate)`}
                   className="px-4 py-2 border border-emerald-200 rounded-lg w-40"
                 />
+                <select
+                  aria-label="Paid by cash or card"
+                  value={editForm.payment_method}
+                  onChange={(e) => setEditForm({ ...editForm, payment_method: e.target.value as "" | "cash" | "card" })}
+                  className="px-3 py-2 border border-emerald-200 rounded-lg bg-white"
+                >
+                  <option value="">Paid by…</option>
+                  <option value="cash">💵 Cash</option>
+                  <option value="card">💳 Card</option>
+                </select>
               </div>
             </div>
 

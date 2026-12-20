@@ -143,6 +143,7 @@ const FIELD_LABELS: Record<string, string> = {
   deposit_refund_method: "Refund method",
   deposit_credit_applied: "Credit applied",
   actual_price: "Price charged",
+  payment_method: "Paid by",
   estimated_price: "Estimated price",
   completed_at: "Completed at",
   missed: "Missed",
@@ -169,6 +170,7 @@ const formatValue = (field: string, value: unknown): string => {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (field === "locationid") return LOCATIONS.find((l) => l.id === value)?.name || String(value);
   if (field === "confirmed_time") return String(value).slice(0, 5);
+  if (field === "payment_method") return value === "cash" ? "Cash" : value === "card" ? "Card" : String(value);
   if (field === "confirmed_duration_minutes") return `${value} mins`;
   if (field === "date" || field === "confirmed_date") return formatDay(String(value));
   if (field.endsWith("_at")) return formatHistoryTimestamp(String(value));
