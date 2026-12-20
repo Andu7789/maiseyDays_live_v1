@@ -71,20 +71,14 @@ serve(async (req: Request) => {
     let emailsSent = 0;
     const errors: string[] = [];
 
-    // Group by location if split_by_location is enabled
-    const groupedAppointments = settings.split_by_location
-      ? appointments.reduce((acc, apt) => {
-          const loc = apt.locationid || 'unknown';
-          if (!acc[loc]) acc[loc] = [];
-          acc[loc].push(apt);
-          return acc;
-        }, {} as Record<string, typeof appointments>)
-      : { all: appointments };
+    // Hemsby is the only salon now (Caister has closed), so everyone due goes in one email,
+    // including customers last groomed at Caister, who now rebook at Hemsby.
+    const groupedAppointments: Record<string, typeof appointments> = { hemsby: appointments };
 
     // Send emails for each group
     for (const [location, apts] of Object.entries(groupedAppointments)) {
       try {
-        const locationName = location === 'caister' ? 'Caister' : location === 'hemsby' ? 'Hemsby' : 'All Locations';
+        const locationName = 'Hemsby';
 
         let emailBody = `🐾 ${daysInterval}-DAY REBOOKING REMINDER
 ${locationName} - ${new Date().toLocaleDateString('en-GB')}
@@ -109,8 +103,7 @@ Owner: ${apt.ownername}
 Phone: ${apt.phone || 'N/A'}
 Email: ${apt.email || 'N/A'}
 Last Service: ${serviceName}
-Last Visit: ${completedDate}
-Location: ${locationName}${apt.notes ? `\n⚠️ Notes: ${apt.notes}` : ''}
+Last Visit: ${completedDate}${apt.notes ? `\n⚠️ Notes: ${apt.notes}` : ''}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
