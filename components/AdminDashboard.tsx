@@ -566,8 +566,11 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
       setServices(serviceCatalog);
       setUnavailableDays(unavail);
       setUnavailableWeekdays(unavailWeekdays);
-      setUnavailableDayEntries(dayEntries);
-      setUnavailableWeekdayEntries(weekdayEntries);
+      // Closures saved for a salon that has since closed (Caister) no longer affect bookings,
+      // so leave them off the Closed Dates screen, where they could not be removed.
+      const forOpenSalon = (e: UnavailabilityEntry) => !e.locationid || !LOCATIONS.some((l) => l.id === e.locationid && isLocationClosed(l));
+      setUnavailableDayEntries(dayEntries.filter(forOpenSalon));
+      setUnavailableWeekdayEntries(weekdayEntries.filter(forOpenSalon));
       if (remSettings) {
         setReminderSettings(remSettings);
       }
