@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { Appointment, AvailabilitySlot, OralCareEntry, WeeklyTemplate } from "../types";
-import { ALL_LOCATIONS, DEPOSIT_PER_DOG, EMAIL_CUSTOMER_REPLY_TO, EMAIL_ENDPOINT, LOCATIONS, SERVICES, SUPABASE_URL, SUPABASE_ANON_KEY, STANDARD_HOURS, SLOT_TIMES, SLOT_DURATION_MINUTES, BOOKABLE_WEEKDAYS, getLocationSlotTimes } from "../constants";
+import { ALL_LOCATIONS, DEPOSIT_PER_DOG, EMAIL_CUSTOMER_REPLY_TO, EMAIL_ENDPOINT, LOCATIONS, SERVICES, SUPABASE_URL, SUPABASE_ANON_KEY, STANDARD_HOURS, SLOT_TIMES, SLOT_DURATION_MINUTES, BOOKABLE_WEEKDAYS, getLocationSlotTimes, isLocationClosed } from "../constants";
 import { getServiceNameSync } from "./serviceCatalogService";
 import { logBookingNote } from "./bookingHistoryService";
 import { getFirstName } from "./names";
@@ -850,12 +850,13 @@ export const sendCustomEmail = async (to: string, name: string, subject: string,
 };
 
 // A row's locationid of null means "both locations". Matching rules:
-//  - locationId === ALL_LOCATIONS: every row counts, regardless of location (admin viewing "All Locations")
+//  - locationId === ALL_LOCATIONS: every row counts, regardless of location (admin viewing "All Locations"),
+//    except rows for a salon that has closed (Caister), which no longer block anything
 //  - locationId is a specific id: rows for that location, plus "both locations" rows
 //  - locationId is falsy (not passed): only "both locations" rows — a conservative default for
 //    general/site-wide use (e.g. the footer's open-days text) that isn't tied to one booking's location
 const matchesLocationScope = (rowLocationId: string | null, locationId?: string) => {
-  if (locationId === ALL_LOCATIONS) return true;
+  if (locationId === ALL_LOCATIONS) return !rowLocationId || !LOCATIONS.some((l) => l.id === rowLocationId && isLocationClosed(l));
   if (!locationId) return rowLocationId === null;
   return rowLocationId === null || rowLocationId === locationId;
 };
