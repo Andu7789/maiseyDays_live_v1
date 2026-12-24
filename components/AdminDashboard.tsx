@@ -96,6 +96,12 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
   const [selectedLocation, setSelectedLocation] = useState(ALL_LOCATIONS);
   const [isLoading, setIsLoading] = useState(true);
   const [dbStatus, setDbStatus] = useState<"connecting" | "connected" | "error">("connecting");
+  // Short message that fades by itself, e.g. "Booking updated" after Save Details.
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    window.setTimeout(() => setToastMessage((current) => (current === message ? null : current)), 2500);
+  };
   const [unavailableDays, setUnavailableDays] = useState<string[]>([]);
   const [unavailableWeekdays, setUnavailableWeekdays] = useState<number[]>([]);
   const [unavailableDayEntries, setUnavailableDayEntries] = useState<UnavailabilityEntry[]>([]);
@@ -1244,7 +1250,9 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
         estimated_price: editForm.estimated_price === "" ? null : Number(editForm.estimated_price),
       });
       await loadData();
-      alert("Booking updated.");
+      // Close the booking straight away; the message disappears by itself, so nothing needs tapping.
+      closeUpdateModal();
+      showToast("Booking updated");
     } catch (error: any) {
       alert(error.message || "Could not update booking.");
     } finally {
@@ -1970,6 +1978,11 @@ const AdminDashboard: React.FC<{ initialView?: AdminView; minimal?: boolean }> =
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
+      {toastMessage && (
+        <div role="status" aria-live="polite" className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-teal-600 text-white px-6 py-3 rounded-2xl shadow-lg font-bold">
+          ✓ {toastMessage}
+        </div>
+      )}
       <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
         <div className="flex items-center gap-4">
           <h1 className="text-3xl font-black text-slate-800">Salon Manager</h1>
